@@ -19,19 +19,21 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Gradle
         run: |
           sudo apt-get update
           sudo apt-get install -y gradle
 
       - name: Setup Android Project & Build
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           mkdir -p app/src/main/java/com/example/home
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res
+
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
