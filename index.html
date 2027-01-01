@@ -19,26 +19,25 @@
       --sky-soft: rgba(94,185,230,0.16);
       --font-display: "Fraunces", Georgia, serif;
       --font-ui: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+      --orb-energy: 0;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; min-height: 100vh; font-family: var(--font-ui); color: var(--text);
       background:
         radial-gradient(circle at 50% 34%, rgba(33,184,158,0.18), transparent 44%),
         radial-gradient(circle at 18% 12%, rgba(94,185,230,0.10), transparent 42%),
         linear-gradient(175deg, var(--bg-mid) 0%, var(--bg-deep) 65%, #070d0c 100%);
-      display: flex; flex-direction: column; overflow-x: hidden; transition: background 1.4s ease;
+      display: flex; flex-direction: column; overflow-x: hidden; transition: background 1.2s ease;
     }
     body.sleep-mode {
       background:
         radial-gradient(circle at 50% 34%, rgba(124,114,245,0.17), transparent 46%),
         linear-gradient(175deg, var(--bg-sleep-mid) 0%, var(--bg-sleep-deep) 65%, #070910 100%);
     }
-    .habitat-contours { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.48; transition: opacity 1.4s ease; }
+    .habitat-contours { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.48; transition: opacity 1.2s ease; }
     body.sleep-mode .habitat-contours { opacity: 0.28; }
     .habitat-contours svg { width: 100%; height: 100%; object-fit: cover; }
-    .contour-ring { transition: stroke 1.4s ease; }
-    body.sleep-mode .contour-ring { stroke: rgba(168,160,255,0.16); }
     .horizon-mist {
       position: fixed; left: -10%; right: -10%; bottom: -8%; height: 42vh;
       background: radial-gradient(ellipse at 50% 100%, rgba(26,128,110,0.22), transparent 68%), linear-gradient(to top, rgba(7,14,13,0.92), transparent);
@@ -55,11 +54,11 @@
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
     .orbit-dot {
       width: 10px; height: 10px; border-radius: 999px; background: var(--emerald);
-      box-shadow: 0 0 0 5px var(--emerald-soft), 0 0 12px rgba(33,184,158,0.55); transition: 1.2s ease;
+      box-shadow: 0 0 0 5px var(--emerald-soft), 0 0 12px rgba(33,184,158,0.55); transition: 0.8s ease;
     }
     .orbit-dot.sleep { background: var(--iris); box-shadow: 0 0 0 5px var(--iris-soft), 0 0 12px rgba(140,132,255,0.45); }
     .pill-btn {
-      background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      background: var(--glass); border: 1px solid var(--border);
       color: var(--text); padding: 9px 16px; border-radius: 999px; font-size: 11.5px;
       font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
     }
@@ -70,51 +69,56 @@
     .title-block { text-align: center; }
     .title-block h1 { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(32px,5vw,44px); }
     .live-status { margin: 6px 0 0; font-size: 13px; color: var(--muted); min-height: 20px; }
-    .core-stage { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 6px 0; }
+
+    .core-stage { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 6px 0; isolation: isolate; }
     .ground-reflection {
       position: absolute; bottom: -8px; width: 168px; height: 30px; border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(46,224,194,0.36) 0%, transparent 76%); filter: blur(10px);
+      background: radial-gradient(ellipse at center, rgba(46,224,194,0.38) 0%, transparent 76%); filter: blur(10px);
+      will-change: transform, opacity;
     }
     .core-stage.sleep .ground-reflection { background: radial-gradient(ellipse at center, rgba(132,122,248,0.32) 0%, transparent 78%); }
     .mist-aura {
-      position: absolute; inset: -48px; border-radius: 50%;
-      background: radial-gradient(circle at 38% 34%, rgba(56,224,196,0.30), transparent 56%), radial-gradient(circle at 66% 68%, rgba(30,127,184,0.22), transparent 60%);
-      filter: blur(30px); opacity: 0.88;
+      position: absolute; inset: -42px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle at 38% 34%, rgba(56,224,196,0.34), transparent 56%), radial-gradient(circle at 66% 68%, rgba(30,127,184,0.24), transparent 60%);
+      filter: blur(26px); opacity: 0.9; will-change: transform, opacity;
     }
-    .core-stage.sleep .mist-aura { background: radial-gradient(circle at 40% 34%, rgba(124,116,240,0.28), transparent 58%); opacity: 0.56; }
+    .core-stage.sleep .mist-aura { background: radial-gradient(circle at 40% 34%, rgba(124,116,240,0.28), transparent 58%); opacity: 0.55; }
     .halo-outer {
-      position: absolute; inset: -14px; border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%;
-      background: radial-gradient(circle at 32% 28%, rgba(39,211,183,0.36), transparent 62%); filter: blur(18px); opacity: 0.86;
+      position: absolute; inset: -14px; border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%; pointer-events: none;
+      background: radial-gradient(circle at 32% 28%, rgba(39,211,183,0.40), transparent 62%); filter: blur(14px); opacity: 0.88;
+      will-change: transform, border-radius;
     }
-    .core-stage.sleep .halo-outer { background: radial-gradient(circle at 35% 30%, rgba(114,104,238,0.28), transparent 65%); opacity: 0.48; }
+    .core-stage.sleep .halo-outer { background: radial-gradient(circle at 35% 30%, rgba(114,104,238,0.28), transparent 65%); opacity: 0.5; }
     .pulse-membrane {
-      position: absolute; inset: 22px; border-radius: 49% 51% 48% 52% / 52% 48% 51% 49%;
-      border: 1.5px solid rgba(102,245,220,0.55); box-shadow: 0 0 26px rgba(39,211,183,0.30); opacity: 0.7;
+      position: absolute; inset: 18px; border-radius: 49% 51% 48% 52% / 52% 48% 51% 49%; pointer-events: none;
+      border: 1.5px solid rgba(102,245,220,0.62); box-shadow: 0 0 28px rgba(39,211,183,0.32); opacity: 0.78;
+      will-change: transform, border-radius, opacity;
     }
-    .core-stage.sleep .pulse-membrane { border-color: rgba(152,144,252,0.40); opacity: 0.34; }
+    .core-stage.sleep .pulse-membrane { border-color: rgba(152,144,252,0.42); opacity: 0.36; }
+
     .core-btn {
       position: relative; z-index: 2; width: 138px; height: 138px; border-radius: 50%; border: none; overflow: hidden;
       cursor: pointer; font-family: var(--font-ui); font-weight: 700; font-size: 12.5px; letter-spacing: 0.12em;
       text-transform: uppercase; color: #fff; background: #092e29;
-      box-shadow: 0 26px 60px rgba(0,0,0,0.55), 0 0 42px rgba(39,211,183,0.26);
+      box-shadow: 0 26px 60px rgba(0,0,0,0.55), 0 0 42px rgba(39,211,183,0.28);
+      will-change: transform;
     }
-    .core-btn span { position: relative; z-index: 5; }
+    .core-btn span { position: relative; z-index: 5; text-shadow: 0 2px 12px rgba(0,0,0,0.55); }
     .core-btn::before {
-      content: ""; position: absolute; inset: -30%;
-      background: radial-gradient(circle at 28% 25%, rgba(162,255,238,0.80), transparent 46%), radial-gradient(circle at 75% 70%, rgba(23,152,132,0.92), rgba(7,36,32,0.98) 72%);
-      filter: blur(5px); transition: opacity 1.4s ease; animation: driftA 13s ease-in-out infinite alternate;
+      content: ""; position: absolute; inset: -34%;
+      background: radial-gradient(circle at 28% 25%, rgba(162,255,238,0.85), transparent 46%), radial-gradient(circle at 75% 70%, rgba(23,152,132,0.95), rgba(7,36,32,0.98) 72%);
+      filter: blur(5px); transition: opacity 1.1s ease; animation: driftA 7.5s ease-in-out infinite alternate;
     }
     .core-btn::after {
-      content: ""; position: absolute; inset: -30%;
-      background: radial-gradient(circle at 65% 26%, rgba(168,160,255,0.72), transparent 48%), radial-gradient(circle at 30% 78%, rgba(58,48,164,0.92), rgba(16,14,48,0.98) 74%);
-      opacity: 0; filter: blur(7px); transition: opacity 1.4s ease; animation: driftB 19s ease-in-out infinite alternate;
+      content: ""; position: absolute; inset: -34%;
+      background: radial-gradient(circle at 65% 26%, rgba(168,160,255,0.78), transparent 48%), radial-gradient(circle at 30% 78%, rgba(58,48,164,0.94), rgba(16,14,48,0.98) 74%);
+      opacity: 0; filter: blur(7px); transition: opacity 1.1s ease; animation: driftB 11s ease-in-out infinite alternate;
     }
-    .core-stage.sleep .core-btn::before { opacity: 0.08; }
+    .core-stage.sleep .core-btn::before { opacity: 0.12; }
     .core-stage.sleep .core-btn::after { opacity: 0.96; }
-    .core-stage.sleep .core-btn { animation: sleepBreathe 7.4s ease-in-out infinite; }
-    @keyframes sleepBreathe { 0%,100% { transform: scale(0.985); } 50% { transform: scale(1.03); } }
-    @keyframes driftA { 0% { transform: translate(-6%,-5%) scale(1.02); } 100% { transform: translate(7%,6%) scale(1.14); } }
-    @keyframes driftB { 0% { transform: translate(6%,-4%) scale(1.05); } 100% { transform: translate(-7%,7%) scale(1.15); } }
+    @keyframes driftA { 0% { transform: translate(-8%,-6%) scale(1.02) rotate(0deg); } 100% { transform: translate(8%,7%) scale(1.18) rotate(24deg); } }
+    @keyframes driftB { 0% { transform: translate(7%,-5%) scale(1.04) rotate(0deg); } 100% { transform: translate(-8%,8%) scale(1.18) rotate(-20deg); } }
+
     .micro-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .m-pill {
       font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
@@ -124,7 +128,7 @@
     .m-pill.slp { background: var(--iris-soft); color: #d5d1ff; }
     .search-arc {
       width: 100%; display: flex; align-items: center; gap: 8px;
-      background: rgba(18,30,28,0.62); backdrop-filter: blur(20px); border: 1px solid var(--border);
+      background: rgba(18,30,28,0.78); border: 1px solid var(--border);
       border-radius: 999px; padding: 9px 9px 9px 22px;
     }
     .search-arc input { flex: 1; min-width: 0; border: none; outline: none; font-size: 15px; color: var(--text); background: transparent; }
@@ -138,7 +142,7 @@
     .results-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
     .empty-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
     .card {
-      background: rgba(20,34,31,0.72); backdrop-filter: blur(20px); border-radius: 22px;
+      background: rgba(20,34,31,0.82); border-radius: 22px;
       padding: 16px 20px; border: 1px solid rgba(255,255,255,0.12);
     }
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -149,7 +153,7 @@
     .backdrop.open { opacity: 1; pointer-events: auto; }
     aside {
       position: fixed; top: 0; right: 0; height: 100vh; width: min(380px,94vw);
-      background: rgba(14,24,22,0.95); border-left: 1px solid var(--border);
+      background: rgba(14,24,22,0.97); border-left: 1px solid var(--border);
       transform: translateX(102%); transition: 0.3s ease; z-index: 30; padding: 20px; overflow-y: auto;
       display: flex; flex-direction: column; gap: 16px;
     }
@@ -174,10 +178,10 @@
   <div class="habitat-contours" aria-hidden="true">
     <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
       <g fill="none" stroke="rgba(160,225,212,0.18)" stroke-width="1">
-        <ellipse class="contour-ring" cx="600" cy="340" rx="220" ry="120" />
-        <ellipse class="contour-ring" cx="600" cy="340" rx="340" ry="185" />
-        <ellipse class="contour-ring" cx="600" cy="340" rx="470" ry="255" />
-        <ellipse class="contour-ring" cx="600" cy="340" rx="610" ry="330" />
+        <ellipse cx="600" cy="340" rx="220" ry="120" />
+        <ellipse cx="600" cy="340" rx="340" ry="185" />
+        <ellipse cx="600" cy="340" rx="470" ry="255" />
+        <ellipse cx="600" cy="340" rx="610" ry="330" />
       </g>
     </svg>
   </div>
@@ -247,30 +251,39 @@
     const BLOCK_MS = 3 * 60 * 1000;
     const VOICES = {
       female: [
-        { label: "Demeter", sub: "Anaç",       aliases: ["demeter","demet"], src: "./audio/demeter_wake.mp3", line: "Burdayım. Senin için hazırım." },
-        { label: "Afrodit", sub: "Seksi",      aliases: ["afrodit","afrodıt"], src: "./audio/afrodit_wake.mp3", line: "Gözlerini kapat. Senin için hazırım." },
-        { label: "Athena",  sub: "Disiplinli", aliases: ["athena","atena"],   src: "./audio/atena_wake.mp3",   line: "Nasıl bir şey arıyoruz, söyler misin?" }
+        { label: "Demeter", sub: "Anaç",       aliases: ["demeter","demet"], src: "./audio/demeter_wake.mp3", line: "Burdayım. Senin için hazırım.", pitch: 1.02, rate: 0.96 },
+        { label: "Afrodit", sub: "Seksi",      aliases: ["afrodit","afrodıt"], src: "./audio/Afrodit_vokal.mp3", line: "Gözlerini kapat. Senin için hazırım.", pitch: 1.12, rate: 0.92 },
+        { label: "Athena",  sub: "Disiplinli", aliases: ["athena","atena"],   src: "./audio/atena_wake.mp3",   line: "Nasıl bir şey arıyoruz, söyler misin?", pitch: 0.96, rate: 1.04 }
       ],
       male: [
-        { label: "Ares",    sub: "Maskülen",    aliases: ["ares"],              src: "./audio/ares_wake.mp3",    line: "Seni dinliyorum. Hızlı olalım." },
-        { label: "Apollon", sub: "Uyumlu",      aliases: ["apollon","apollo"], src: "./audio/apollon_wake.mp3", line: "Senin için hazırım. Başlayalım." },
-        { label: "Hermes",  sub: "Yardımsever", aliases: ["hermes"],            src: "./audio/hermes_wake.mp3",  line: "Yardım için buradayım. Söylemen yeter." }
+        { label: "Ares",    sub: "Maskülen",    aliases: ["ares"],              src: "./audio/ares_wake.mp3",    line: "Seni dinliyorum. Hızlı olalım.", pitch: 0.78, rate: 1.05 },
+        { label: "Apollon", sub: "Uyumlu",      aliases: ["apollon","apollo"], src: "./audio/apollon_wake.mp3", line: "Senin için hazırım. Başlayalım.", pitch: 0.92, rate: 0.98 },
+        { label: "Hermes",  sub: "Yardımsever", aliases: ["hermes"],            src: "./audio/hermes_wake.mp3",  line: "Yardım için buradayım. Söylemen yeter.", pitch: 1.0, rate: 1.06 }
       ]
     };
     const ALL_VOICES = [...VOICES.female, ...VOICES.male];
 
     let currentGender = "female";
     let selectedVoice = ALL_VOICES[0];
-    let phase = "sleep"; // sleep | await_query | await_confirm
+    let phase = "sleep";
     let pendingQuery = "";
     let soundEnabled = true;
     let activeAudio = null;
+    let audioCtx = null;
+    let analyser = null;
+    let audioData = null;
     let recognition = null;
     let manualStop = false;
     let blockStart = Date.now();
     let currentBlockText = "";
+    let speechPulseUntil = 0;
 
     const stage = document.getElementById("coreStage");
+    const coreBtn = document.getElementById("coreBtn");
+    const mistAura = document.querySelector(".mist-aura");
+    const haloOuter = document.querySelector(".halo-outer");
+    const pulseMembrane = document.querySelector(".pulse-membrane");
+    const groundRef = document.querySelector(".ground-reflection");
     const topDot = document.getElementById("topDot");
     const coreLabel = document.getElementById("coreLabel");
     const liveStatus = document.getElementById("liveStatus");
@@ -278,6 +291,139 @@
     const qInput = document.getElementById("qInput");
     const clearBtn = document.getElementById("clearBtn");
     const resultsWrap = document.getElementById("resultsWrap");
+
+    function triggerHaptic(ms = 24) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+        try { window.AndroidBridge.vibrate(ms); } catch (_) {}
+      } else if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (_) {}
+      }
+    }
+
+    function ensureAudioGraph(audioEl) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        audioData = new Uint8Array(analyser.frequencyBinCount);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (audioEl && !audioEl._connected) {
+        try {
+          const src = audioCtx.createMediaElementSource(audioEl);
+          src.connect(analyser);
+          audioEl._connected = true;
+        } catch (_) {}
+      }
+    }
+
+    function playUiClick(freq = 520, duration = 0.055) {
+      if (!soundEnabled) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function speakFallback(voice) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(voice.line);
+        u.lang = "tr-TR";
+        u.pitch = voice.pitch || 1;
+        u.rate = voice.rate || 1;
+        speechPulseUntil = Date.now() + 2600;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function stopCharAudio() {
+      if (activeAudio) { activeAudio.pause(); activeAudio.currentTime = 0; activeAudio = null; }
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      speechPulseUntil = 0;
+    }
+
+    function playCharWake(voice) {
+      if (!soundEnabled) return;
+      stopCharAudio();
+      const candidates = voice.label === "Afrodit"
+        ? [voice.src, "./audio/afrodit_wake.mp3"]
+        : [voice.src];
+
+      const tryNext = (idx) => {
+        if (idx >= candidates.length) {
+          speakFallback(voice);
+          return;
+        }
+        const el = new Audio(candidates[idx]);
+        activeAudio = el;
+        ensureAudioGraph(el);
+        el.play().then(() => {
+          speechPulseUntil = Date.now() + 3200;
+        }).catch(() => tryNext(idx + 1));
+      };
+      tryNext(0);
+    }
+
+    function animateOrb(now) {
+      const t = now * 0.001;
+      const isSleep = phase === "sleep";
+      let energy = 0;
+      if (analyser && audioData && activeAudio && !activeAudio.paused) {
+        analyser.getByteFrequencyData(audioData);
+        let sum = 0;
+        for (let i = 0; i < audioData.length; i++) sum += audioData[i];
+        energy = Math.min(1, (sum / audioData.length) / 95);
+      } else if (Date.now() < speechPulseUntil) {
+        energy = 0.42 + 0.25 * Math.sin(t * 11);
+      } else if (!isSleep) {
+        energy = 0.16 + 0.12 * Math.sin(t * 3.1);
+      }
+
+      const speed = isSleep ? 0.85 : 1.9;
+      const breath = Math.sin(t * speed);
+      const wave = Math.cos(t * speed * 1.35);
+
+      const btnScale = (isSleep ? 0.99 : 1.03) + breath * (isSleep ? 0.025 : 0.055) + energy * 0.11;
+      coreBtn.style.transform = `scale(${btnScale.toFixed(4)})`;
+
+      const r1 = 48 + Math.sin(t * 1.1) * 7;
+      const r2 = 52 + Math.cos(t * 0.9) * 7;
+      const r3 = 50 + Math.sin(t * 1.3 + 1.2) * 6;
+      const r4 = 50 + Math.cos(t * 1.2 + 0.7) * 6;
+      const morph = `${r1.toFixed(1)}% ${(100 - r1).toFixed(1)}% ${r2.toFixed(1)}% ${(100 - r2).toFixed(1)}% / ${r3.toFixed(1)}% ${r4.toFixed(1)}% ${(100 - r4).toFixed(1)}% ${(100 - r3).toFixed(1)}%`;
+
+      haloOuter.style.borderRadius = morph;
+      haloOuter.style.transform = `scale(${(1.02 + breath * 0.06 + energy * 0.18).toFixed(4)}) rotate(${(t * (isSleep ? 6 : 16)).toFixed(1)}deg)`;
+
+      pulseMembrane.style.borderRadius = morph;
+      pulseMembrane.style.transform = `scale(${(0.98 + wave * 0.05 + energy * 0.14).toFixed(4)})`;
+      pulseMembrane.style.opacity = (isSleep ? 0.34 : 0.65 + energy * 0.3).toFixed(2);
+
+      mistAura.style.transform = `translate(${(Math.sin(t * 0.7) * 10).toFixed(1)}px, ${(Math.cos(t * 0.6) * 8).toFixed(1)}px) scale(${(1 + energy * 0.15).toFixed(3)})`;
+      groundRef.style.transform = `scaleX(${(0.94 + breath * 0.06 + energy * 0.14).toFixed(3)})`;
+      groundRef.style.opacity = (isSleep ? 0.55 : 0.85 + energy * 0.15).toFixed(2);
+
+      requestAnimationFrame(animateOrb);
+    }
+    requestAnimationFrame(animateOrb);
 
     function loadBlocks() {
       try {
@@ -309,16 +455,6 @@
       if (!currentBlockText) blockStart = Date.now();
       currentBlockText += (currentBlockText ? " " : "") + text.trim();
       flushBlock(false);
-    }
-
-    function stopCharAudio() {
-      if (activeAudio) { activeAudio.pause(); activeAudio.currentTime = 0; activeAudio = null; }
-    }
-    function playCharWake(voice) {
-      if (!soundEnabled) return;
-      stopCharAudio();
-      activeAudio = new Audio(voice.src);
-      activeAudio.play().catch(() => {});
     }
 
     function setPhase(next, voiceOverride) {
@@ -358,6 +494,8 @@
         : `<p class="empty-hint">"${rawQuery}" için kayıtlı metin bulunamadı.</p>`;
     }
 
+    function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
     function handleTranscript(transcript) {
       const text = (transcript || "").trim();
       const lower = text.toLowerCase();
@@ -368,7 +506,7 @@
         return;
       }
 
-      const wakeHit = ALL_VOICES.find(v => v.aliases.some(a => new RegExp(`\b${a}\b`, "i").test(lower)));
+      const wakeHit = ALL_VOICES.find(v => v.aliases.some(a => new RegExp(`(?:^|\\s)${escapeRegex(a)}(?:$|\\s)`, "i").test(lower)));
       if (wakeHit) {
         pendingQuery = "";
         playCharWake(wakeHit);
@@ -381,8 +519,8 @@
         return;
       }
 
-      if (/(bunu ara|şimdi ara|ara)/i.test(lower)) {
-        const cleaned = lower.replace(/(bunu ara|şimdi ara|ara)/gi, "").trim();
+      if (/\b(bunu ara|şimdi ara|ara)\b/i.test(lower)) {
+        const cleaned = lower.replace(/\b(bunu ara|şimdi ara|ara)\b/gi, "").trim();
         const finalQ = cleaned || pendingQuery || qInput.value.trim();
         qInput.value = finalQ;
         runSearch(finalQ);
@@ -408,23 +546,26 @@
         const last = e.results[e.results.length - 1];
         if (last && last[0]) handleTranscript(last[0].transcript);
       };
-      recognition.onend = () => { if (!manualStop) setTimeout(() => { try { recognition.start(); } catch (_) {} }, 350); };
+      recognition.onerror = () => {};
+      recognition.onend = () => { if (!manualStop) setTimeout(() => { try { recognition.start(); } catch (_) {} }, 600); };
       try { recognition.start(); } catch (_) {}
     }
 
     document.getElementById("coreBtn").onclick = () => {
+      triggerHaptic(30);
+      playUiClick(phase === "sleep" ? 640 : 380);
       if (phase === "sleep") { playCharWake(selectedVoice); setPhase("await_query", selectedVoice); startMic(); }
       else setPhase("sleep");
     };
-    document.getElementById("pillSlp").onclick = () => setPhase("sleep");
-    document.getElementById("btnAsk").onclick = () => runSearch(qInput.value);
+    document.getElementById("pillSlp").onclick = () => { triggerHaptic(18); playUiClick(360); setPhase("sleep"); };
+    document.getElementById("btnAsk").onclick = () => { triggerHaptic(18); playUiClick(580); runSearch(qInput.value); };
     qInput.addEventListener("input", () => clearBtn.classList.toggle("show", qInput.value.length > 0));
     qInput.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(qInput.value); });
     clearBtn.onclick = () => { qInput.value = ""; clearBtn.classList.remove("show"); };
 
     const drawer = document.getElementById("drawer");
     const backdrop = document.getElementById("backdrop");
-    const toggleDrawer = open => { drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
+    const toggleDrawer = open => { triggerHaptic(16); playUiClick(open ? 520 : 420); drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
     document.getElementById("openDrawer").onclick = () => toggleDrawer(true);
     document.getElementById("closeDrawer").onclick = () => toggleDrawer(false);
     backdrop.onclick = () => toggleDrawer(false);
@@ -433,10 +574,12 @@
     document.getElementById("pillSfx").onclick = e => {
       soundEnabled = !soundEnabled;
       e.target.textContent = soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
+      triggerHaptic(20);
       if (!soundEnabled) stopCharAudio();
+      else playUiClick(620);
     };
-    document.getElementById("btnPreviewVoice").onclick = () => playCharWake(selectedVoice);
-    document.getElementById("btnStopVoice").onclick = () => stopCharAudio();
+    document.getElementById("btnPreviewVoice").onclick = () => { triggerHaptic(24); playCharWake(selectedVoice); };
+    document.getElementById("btnStopVoice").onclick = () => { triggerHaptic(16); stopCharAudio(); };
 
     function renderVoices() {
       document.getElementById("voiceGrid").innerHTML = VOICES[currentGender].map(v => `
@@ -450,6 +593,8 @@
       document.querySelectorAll(".v-card").forEach(btn => {
         btn.onclick = () => {
           selectedVoice = ALL_VOICES.find(x => x.label === btn.dataset.label) || selectedVoice;
+          triggerHaptic(20);
+          playUiClick(560);
           renderVoices();
         };
       });
