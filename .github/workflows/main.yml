@@ -443,7 +443,20 @@ jobs:
 
                   webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
-                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                          view.loadDataWithBaseURL(
+                                  null,
+                                  "<body style='background:#0b1412;color:#edf4f2;font-family:sans-serif;padding:24px;'>"
+                                          + "<h3>WebView Hatası</h3><p>" + description + "</p><p>" + failingUrl + "</p></body>",
+                                  "text/html",
+                                  "utf-8",
+                                  null
+                          );
+                      }
+                  });
+
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override
                       public void onPermissionRequest(final PermissionRequest request) {
@@ -490,16 +503,23 @@ jobs:
           }
           EOF
 
-          # Depodaki web dosyalarını ve alt klasörleri (audio, assets, css, js, img vb.) koruyarak kopyala
-          for item in index.html manifest.webmanifest app.js main.js style.css styles.css; do
+          ls -la
+          if [ -f "index.html" ]; then
+            cp -f "index.html" app/src/main/assets/index.html
+          elif [ -f "assets/index.html" ]; then
+            cp -f "assets/index.html" app/src/main/assets/index.html
+          fi
+
+          for item in manifest.webmanifest app.js main.js style.css styles.css; do
             if [ -f "$item" ]; then cp -f "$item" app/src/main/assets/; fi
           done
-          for dir in audio assets css js img images sounds media; do
+          for dir in audio css js img images sounds media; do
             if [ -d "$dir" ]; then
               mkdir -p "app/src/main/assets/$dir"
               cp -rf "$dir/." "app/src/main/assets/$dir/" || true
             fi
           done
+          ls -la app/src/main/assets/
 
           gradle assembleDebug --no-daemon
 
