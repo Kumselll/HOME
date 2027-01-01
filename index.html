@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0d1715" />
   <title>AnıAsistan</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-deep: #0b1412; --bg-mid: #10201d;
@@ -16,8 +13,7 @@
       --emerald: #21b89e; --emerald-soft: rgba(33,184,158,0.16);
       --sky-soft: rgba(94,185,230,0.16);
       --danger-soft: rgba(239,68,68,0.16);
-      --font-display: "Fraunces", Georgia, serif;
-      --font-ui: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -28,14 +24,6 @@
         linear-gradient(175deg, var(--bg-mid) 0%, var(--bg-deep) 65%, #070d0c 100%);
       display: flex; flex-direction: column; overflow-x: hidden;
     }
-    .habitat-contours { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.45; }
-    .habitat-contours svg { width: 100%; height: 100%; object-fit: cover; }
-    .horizon-mist {
-      position: fixed; left: -10%; right: -10%; bottom: -8%; height: 42vh;
-      background: radial-gradient(ellipse at 50% 100%, rgba(26,128,110,0.22), transparent 68%), linear-gradient(to top, rgba(7,14,13,0.92), transparent);
-      filter: blur(22px); z-index: 0; pointer-events: none;
-    }
-    header, main { position: relative; z-index: 2; }
     header {
       width: 100%; max-width: 780px; margin: 0 auto; padding: 20px 24px;
       display: flex; align-items: center; justify-content: space-between;
@@ -60,42 +48,21 @@
       display: flex; flex-direction: column; align-items: center; gap: 18px;
     }
     .title-block { text-align: center; }
-    .title-block h1 { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(32px,5vw,44px); }
+    .title-block h1 { margin: 0; font-weight: 500; font-size: clamp(30px,5vw,42px); }
     .live-status { margin: 6px 0 0; font-size: 13px; color: var(--muted); min-height: 20px; }
-    .core-stage { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 6px 0; isolation: isolate; }
-    .ground-reflection {
-      position: absolute; bottom: -8px; width: 168px; height: 30px; border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(46,224,194,0.38) 0%, transparent 76%); filter: blur(10px);
-      will-change: transform, opacity;
-    }
-    .mist-aura {
-      position: absolute; inset: -42px; border-radius: 50%; pointer-events: none;
-      background: radial-gradient(circle at 38% 34%, rgba(56,224,196,0.34), transparent 56%), radial-gradient(circle at 66% 68%, rgba(30,127,184,0.24), transparent 60%);
-      filter: blur(26px); will-change: transform, opacity;
-    }
+    .core-stage { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 6px 0; }
     .halo-outer {
-      position: absolute; inset: -14px; border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%; pointer-events: none;
+      position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
       background: radial-gradient(circle at 32% 28%, rgba(39,211,183,0.40), transparent 62%);
-      filter: blur(14px); will-change: transform, border-radius;
-    }
-    .pulse-membrane {
-      position: absolute; inset: 18px; border-radius: 49% 51% 48% 52% / 52% 48% 51% 49%; pointer-events: none;
-      border: 1.5px solid rgba(102,245,220,0.62); box-shadow: 0 0 28px rgba(39,211,183,0.32);
-      will-change: transform, border-radius, opacity;
+      filter: blur(14px);
     }
     .core-btn {
-      position: relative; z-index: 2; width: 138px; height: 138px; border-radius: 50%; border: none; overflow: hidden;
-      cursor: pointer; font-family: var(--font-ui); font-weight: 700; font-size: 12.5px; letter-spacing: 0.12em;
-      text-transform: uppercase; color: #fff; background: #092e29;
-      box-shadow: 0 26px 60px rgba(0,0,0,0.55), 0 0 42px rgba(39,211,183,0.28); will-change: transform;
+      position: relative; z-index: 2; width: 138px; height: 138px; border-radius: 50%; border: none;
+      cursor: pointer; font-weight: 700; font-size: 13px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #fff;
+      background: radial-gradient(circle at 30% 25%, #4ce5ca, #147a6a 65%, #092e29 100%);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 0 36px rgba(39,211,183,0.30);
     }
-    .core-btn span { position: relative; z-index: 5; text-shadow: 0 2px 12px rgba(0,0,0,0.55); }
-    .core-btn::before {
-      content: ""; position: absolute; inset: -34%;
-      background: radial-gradient(circle at 28% 25%, rgba(162,255,238,0.85), transparent 46%), radial-gradient(circle at 75% 70%, rgba(23,152,132,0.95), rgba(7,36,32,0.98) 72%);
-      animation: driftA 7.5s ease-in-out infinite alternate;
-    }
-    @keyframes driftA { 0% { transform: translate(-8%,-6%) scale(1.02) rotate(0deg); } 100% { transform: translate(8%,7%) scale(1.18) rotate(22deg); } }
     .micro-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .m-pill {
       font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
@@ -117,11 +84,11 @@
     }
     .results-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
     .empty-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-    .card { background: rgba(20,34,31,0.82); border-radius: 22px; padding: 16px 20px; border: 1px solid rgba(255,255,255,0.12); }
+    .card { background: rgba(20,34,31,0.82); border-radius: 20px; padding: 16px 20px; border: 1px solid rgba(255,255,255,0.12); }
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--emerald-soft); color: #79f2db; }
     .card-time { font-size: 11px; color: var(--muted); }
-    .card p { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.4; white-space: pre-wrap; }
+    .card p { margin: 0; font-size: 16px; line-height: 1.45; white-space: pre-wrap; }
     .backdrop { position: fixed; inset: 0; background: rgba(4,8,8,0.56); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 20; }
     .backdrop.open { opacity: 1; pointer-events: auto; }
     aside {
@@ -133,7 +100,7 @@
     aside.open { transform: translateX(0); }
     .drawer-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .x-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: var(--text); font-size: 18px; cursor: pointer; }
-    .cat-card { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .cat-card { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .voice-grid { display: grid; gap: 8px; }
     .v-card { padding: 11px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: rgba(255,255,255,0.04); text-align: left; cursor: pointer; color: var(--text); }
     .v-card.selected { border-color: var(--emerald); background: rgba(33,184,158,0.14); }
@@ -143,18 +110,6 @@
   </style>
 </head>
 <body>
-  <div class="habitat-contours" aria-hidden="true">
-    <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
-      <g fill="none" stroke="rgba(160,225,212,0.18)" stroke-width="1">
-        <ellipse cx="600" cy="340" rx="220" ry="120" />
-        <ellipse cx="600" cy="340" rx="340" ry="185" />
-        <ellipse cx="600" cy="340" rx="470" ry="255" />
-        <ellipse cx="600" cy="340" rx="610" ry="330" />
-      </g>
-    </svg>
-  </div>
-  <div class="horizon-mist" aria-hidden="true"></div>
-
   <header>
     <div class="brand"><span id="topDot" class="orbit-dot"></span><span>AnıAsistan</span></div>
     <button id="openDrawer" type="button" class="pill-btn">Ayarlar</button>
@@ -166,12 +121,9 @@
       <p id="liveStatus" class="live-status">Başlat'a bas: 3 dk bloklu kayıt ve sürekli dinleme başlar.</p>
     </div>
 
-    <div id="coreStage" class="core-stage">
-      <div class="mist-aura"></div>
+    <div class="core-stage">
       <div class="halo-outer"></div>
-      <div class="pulse-membrane"></div>
       <button id="coreBtn" type="button" class="core-btn"><span id="coreLabel">Başlat</span></button>
-      <div class="ground-reflection"></div>
     </div>
 
     <div class="micro-pills">
@@ -213,11 +165,6 @@
   </aside>
 
   <script>
-    window.addEventListener("error", function(e) {
-      var detail = (e && e.error && e.error.stack) ? e.error.stack : (e && e.message ? e.message : "Bilinmeyen hata");
-      document.body.innerHTML = "<pre style='color:#fff;padding:20px;background:#0d1715;font-family:monospace;white-space:pre-wrap;'>" + detail + "</pre>";
-    });
-
     const BLOCK_KEY = "ani_asistan_blocks_v3";
     const BLOCK_MS = 3 * 60 * 1000;
     const VOICES = [
@@ -233,21 +180,15 @@
     let isRunning = false;
     let soundEnabled = true;
     let activeAudio = null;
-    let recognition = null;
     let blockTimer = null;
     let blockStart = Date.now();
     let currentBlockText = "";
     let lastSearchQuery = "";
-    let audioPulseUntil = 0;
 
     const topDot = document.getElementById("topDot");
     const coreLabel = document.getElementById("coreLabel");
     const liveStatus = document.getElementById("liveStatus");
     const coreBtn = document.getElementById("coreBtn");
-    const mistAura = document.querySelector(".mist-aura");
-    const haloOuter = document.querySelector(".halo-outer");
-    const pulseMembrane = document.querySelector(".pulse-membrane");
-    const groundRef = document.querySelector(".ground-reflection");
     const qInput = document.getElementById("qInput");
     const clearBtn = document.getElementById("clearBtn");
     const resultsWrap = document.getElementById("resultsWrap");
@@ -265,12 +206,6 @@
       }
     }
 
-    function bringToFront() {
-      if (window.AndroidBridge && typeof window.AndroidBridge.bringToFront === "function") {
-        try { window.AndroidBridge.bringToFront(); } catch (_) {}
-      }
-    }
-
     function stopAudio() {
       if ("speechSynthesis" in window) {
         try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -282,17 +217,14 @@
         } catch (_) {}
         activeAudio = null;
       }
-      audioPulseUntil = 0;
     }
 
     function speakFallback(voice) {
       if (!("speechSynthesis" in window)) return false;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(`${voice.label} hazır.`);
+        const utter = new SpeechSynthesisUtterance(voice.label + " hazır.");
         utter.lang = "tr-TR";
-        utter.rate = 1.0;
-        audioPulseUntil = Date.now() + 2500;
         window.speechSynthesis.speak(utter);
         return true;
       } catch (_) {
@@ -303,30 +235,25 @@
     function playWakeAudio(voice) {
       if (!soundEnabled) return;
       stopAudio();
-
       const el = new Audio(voice.src);
       el.preload = "auto";
       activeAudio = el;
 
       el.addEventListener("playing", () => {
-        audioPulseUntil = Date.now() + 4000;
-        liveStatus.textContent = `${voice.label} sesi çalınıyor.`;
+        liveStatus.textContent = voice.label + " sesi çalınıyor.";
       });
-
       el.addEventListener("error", () => {
-        const usedFallback = speakFallback(voice);
-        liveStatus.textContent = usedFallback
-          ? `${voice.label}: MP3 bulunamadı, yedek ses kullanıldı.`
-          : `${voice.label}: ses dosyası çalınamadı (${voice.src}).`;
+        const used = speakFallback(voice);
+        liveStatus.textContent = used
+          ? voice.label + ": MP3 bulunamadı, yedek ses kullanıldı."
+          : voice.label + ": ses dosyası çalınamadı (" + voice.src + ").";
       });
 
-      const playPromise = el.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          const usedFallback = speakFallback(voice);
-          if (!usedFallback) {
-            liveStatus.textContent = `${voice.label}: ses dosyası çalınamadı (${voice.src}).`;
-          }
+      const p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          const used = speakFallback(voice);
+          if (!used) liveStatus.textContent = voice.label + ": ses çalınamadı.";
         });
       }
     }
@@ -335,9 +262,7 @@
       try {
         const raw = JSON.parse(localStorage.getItem(BLOCK_KEY) || "[]");
         return Array.isArray(raw) ? raw : [];
-      } catch (_) {
-        return [];
-      }
+      } catch (_) { return []; }
     }
 
     function saveBlocks(list) {
@@ -358,11 +283,7 @@
       const now = new Date();
       const fmt = d => d.toTimeString().slice(0, 5);
       const list = loadBlocks();
-      list.push({
-        date: now.toLocaleDateString("tr-TR"),
-        range: `${fmt(new Date(blockStart))} - ${fmt(now)}`,
-        text: txt
-      });
+      list.push({ date: now.toLocaleDateString("tr-TR"), range: `${fmt(new Date(blockStart))} - ${fmt(now)}`, text: txt });
       saveBlocks(list);
       currentBlockText = "";
       blockStart = Date.now();
@@ -375,72 +296,28 @@
       if (!q) return;
       flushBlock(true);
       lastSearchQuery = q;
-
       const words = q.split(/\s+/).filter(w => w.length > 1);
       const matches = loadBlocks().filter(b => {
         const hay = b.text.toLowerCase();
         return hay.includes(q) || (words.length > 0 && words.every(w => hay.includes(w)));
       });
-
       resultsWrap.innerHTML = matches.length
-        ? matches.map(m => `
-            <div class="card">
-              <div class="card-head">
-                <span class="tag">${m.date}</span>
-                <span class="card-time">${m.range}</span>
-              </div>
-              <p>${m.text}</p>
-            </div>
-          `).join("")
-        : `<div class="card"><p>"${raw}" için kayıtlı 3 dakikalık blok bulunamadı.</p></div>`;
-
-      resultsWrap.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function escapeRegex(s) {
-      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        ? matches.map(m => `<div class="card"><div class="card-head"><span class="tag">${m.date}</span><span class="card-time">${m.range}</span></div><p>${m.text}</p></div>`).join("")
+        : `<div class="card"><p>"${raw}" için kayıtlı blok bulunamadı.</p></div>`;
     }
 
     function handleTranscript(raw) {
       const text = (raw || "").trim();
       if (!text) return;
       const lower = text.toLowerCase();
-
-      const wakeHit = VOICES.find(v =>
-        v.aliases.some(a => new RegExp(`(?:^|\\s)${escapeRegex(a)}(?:$|\\s)`, "i").test(lower))
-      );
+      const wakeHit = VOICES.find(v => v.aliases.some(a => lower.includes(a)));
       if (wakeHit) {
         selectedVoice = wakeHit;
         renderVoices();
-        bringToFront();
         triggerHaptic(28);
         playWakeAudio(wakeHit);
-        liveStatus.textContent = `${wakeHit.label} uyandı — 3 dk kayıt devam ediyor.`;
+        liveStatus.textContent = wakeHit.label + " uyandı — kayıt sürüyor.";
       }
-
-      if (/\b(bunu ara|şimdi ara)\b/i.test(lower)) {
-        const fallbackQ = lastSearchQuery || currentBlockText.split(/\s+/).slice(-4).join(" ");
-        if (fallbackQ) {
-          qInput.value = fallbackQ;
-          runSearch(fallbackQ);
-        }
-        return;
-      }
-
-      const cmdMatch = lower.match(/(.+?)\s+(?:ara|bul)$/i);
-      if (cmdMatch) {
-        let query = cmdMatch[1].trim();
-        VOICES.forEach(v => v.aliases.forEach(a => {
-          query = query.replace(new RegExp(`(?:^|\\s)${escapeRegex(a)}(?:$|\\s)`, "gi"), " ").trim();
-        }));
-        const finalQ = query || lastSearchQuery;
-        if (finalQ) {
-          qInput.value = finalQ;
-          runSearch(finalQ);
-        }
-        return;
-      }
-
       if (!currentBlockText) blockStart = Date.now();
       currentBlockText += (currentBlockText ? " " : "") + text;
       flushBlock(false);
@@ -452,37 +329,11 @@
       coreLabel.textContent = "Durdur";
       blockStart = Date.now();
       liveStatus.textContent = "3 dk bloklu kayıt ve sürekli dinleme aktif.";
-
       clearInterval(blockTimer);
       blockTimer = setInterval(() => flushBlock(true), BLOCK_MS);
-
       if (hasNativeServiceBridge()) {
         try { window.AndroidBridge.startBackgroundService(); } catch (_) {}
-        return;
       }
-
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        liveStatus.textContent = "WebView konuşma API'si yok; 3 dk blok sayacı çalışıyor.";
-        return;
-      }
-      if (!recognition) {
-        recognition = new SR();
-        recognition.lang = "tr-TR";
-        recognition.continuous = true;
-        recognition.interimResults = false;
-        recognition.onresult = e => {
-          const last = e.results[e.results.length - 1];
-          if (last && last[0]) handleTranscript(last[0].transcript);
-        };
-        recognition.onerror = () => {};
-        recognition.onend = () => {
-          if (isRunning && !hasNativeServiceBridge()) {
-            setTimeout(() => { try { recognition.start(); } catch (_) {} }, 1500);
-          }
-        };
-      }
-      try { recognition.start(); } catch (_) {}
     }
 
     function stopContinuousSession() {
@@ -491,7 +342,6 @@
       coreLabel.textContent = "Başlat";
       clearInterval(blockTimer);
       flushBlock(true);
-      if (recognition) { try { recognition.stop(); } catch (_) {} }
       if (window.AndroidBridge && typeof window.AndroidBridge.stopBackgroundService === "function") {
         try { window.AndroidBridge.stopBackgroundService(); } catch (_) {}
       }
@@ -500,40 +350,34 @@
 
     coreBtn.onclick = () => {
       triggerHaptic(26);
-      if (!isRunning) startContinuousSession();
-      else stopContinuousSession();
+      if (!isRunning) startContinuousSession(); else stopContinuousSession();
     };
-
-    document.getElementById("btnAsk").onclick = () => { triggerHaptic(16); runSearch(qInput.value); };
+    document.getElementById("btnAsk").onclick = () => runSearch(qInput.value);
     qInput.addEventListener("input", () => clearBtn.classList.toggle("show", qInput.value.length > 0));
-    qInput.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(qInput.value); });
     clearBtn.onclick = () => { qInput.value = ""; clearBtn.classList.remove("show"); };
 
     const drawer = document.getElementById("drawer");
     const backdrop = document.getElementById("backdrop");
-    const setDrawer = open => { triggerHaptic(16); drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
+    const setDrawer = open => { drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
     document.getElementById("openDrawer").onclick = () => setDrawer(true);
     document.getElementById("closeDrawer").onclick = () => setDrawer(false);
     backdrop.onclick = () => setDrawer(false);
     document.getElementById("pillWake").onclick = () => setDrawer(true);
-
     document.getElementById("pillSfx").onclick = e => {
       soundEnabled = !soundEnabled;
       e.target.textContent = soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
-      triggerHaptic(18);
       if (!soundEnabled) stopAudio();
     };
-    document.getElementById("btnPreviewVoice").onclick = () => { triggerHaptic(22); playWakeAudio(selectedVoice); };
-    document.getElementById("btnStopVoice").onclick = () => { triggerHaptic(16); stopAudio(); };
+    document.getElementById("btnPreviewVoice").onclick = () => playWakeAudio(selectedVoice);
+    document.getElementById("btnStopVoice").onclick = () => stopAudio();
     document.getElementById("btnClearBlocks").onclick = () => {
-      triggerHaptic(24);
       localStorage.removeItem(BLOCK_KEY);
       currentBlockText = "";
       renderBlockList();
     };
 
     function renderVoices() {
-      document.getElementById("pillWake").textContent = `Karakter: ${selectedVoice.label}`;
+      document.getElementById("pillWake").textContent = "Karakter: " + selectedVoice.label;
       document.getElementById("voiceGrid").innerHTML = VOICES.map(v => `
         <button type="button" class="v-card ${v.label === selectedVoice.label ? "selected" : ""}" data-label="${v.label}">
           <strong>${v.label}</strong>
@@ -542,43 +386,12 @@
       document.querySelectorAll(".v-card").forEach(btn => {
         btn.onclick = () => {
           selectedVoice = VOICES.find(x => x.label === btn.dataset.label) || selectedVoice;
-          triggerHaptic(18);
           renderVoices();
         };
       });
     }
 
-    function animateOrb(now) {
-      const t = now * 0.001;
-      let energy = 0;
-      if (Date.now() < audioPulseUntil) {
-        energy = 0.38 + 0.22 * Math.sin(t * 10);
-      } else if (isRunning) {
-        energy = 0.14 + 0.1 * Math.sin(t * 3.1);
-      }
-
-      const breath = Math.sin(t * (isRunning ? 2.0 : 1.05));
-      const scale = (isRunning ? 1.03 : 0.99) + breath * (isRunning ? 0.045 : 0.022) + energy * 0.1;
-      coreBtn.style.transform = `scale(${scale.toFixed(4)})`;
-
-      const r1 = 48 + Math.sin(t * 1.1) * 7;
-      const r2 = 52 + Math.cos(t * 0.9) * 7;
-      const morph = `${r1.toFixed(1)}% ${(100 - r1).toFixed(1)}% ${r2.toFixed(1)}% ${(100 - r2).toFixed(1)}% / 50% 48% 52% 50%`;
-
-      haloOuter.style.borderRadius = morph;
-      haloOuter.style.transform = `scale(${(1.03 + breath * 0.05 + energy * 0.16).toFixed(4)}) rotate(${(t * (isRunning ? 15 : 7)).toFixed(1)}deg)`;
-      pulseMembrane.style.borderRadius = morph;
-      pulseMembrane.style.transform = `scale(${(0.99 + breath * 0.04 + energy * 0.12).toFixed(4)})`;
-      mistAura.style.opacity = isRunning ? "0.95" : "0.52";
-      groundRef.style.transform = `scaleX(${(0.95 + breath * 0.05 + energy * 0.12).toFixed(3)})`;
-      requestAnimationFrame(animateOrb);
-    }
-    requestAnimationFrame(animateOrb);
-
-    window.handleNativeTranscript = function (text) {
-      handleTranscript(text);
-    };
-
+    window.handleNativeTranscript = handleTranscript;
     renderVoices();
     renderBlockList();
   </script>
