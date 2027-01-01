@@ -5,6 +5,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+env:
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,15 +23,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK 33
+        run: |
+          set -e
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" \
+            "platform-tools" \
+            "platforms;android-33" \
+            "build-tools;33.0.2"
 
       - name: Create Android project structure
         run: |
           mkdir -p app/src/main/java/com/aniasistan/app
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
-          mkdir -p gradle/wrapper
 
           cp -f index.html app/src/main/assets/index.html
           cp -f *.mp3 app/src/main/assets/ 2>/dev/null || true
@@ -187,7 +200,12 @@ jobs:
                           }
                       }
                   };
-                  registerReceiver(transcriptReceiver, new IntentFilter("com.aniasistan.app.TRANSCRIPT"));
+                  IntentFilter filter = new IntentFilter("com.aniasistan.app.TRANSCRIPT");
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      registerReceiver(transcriptReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                  } else {
+                      registerReceiver(transcriptReceiver, filter);
+                  }
               }
 
               private void requestAppPermissions() {
@@ -336,6 +354,7 @@ jobs:
                               ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                               if (matches != null && !matches.isEmpty()) {
                                   Intent b = new Intent("com.aniasistan.app.TRANSCRIPT");
+                                  b.setPackage(getPackageName());
                                   b.putExtra("text", matches.get(0));
                                   sendBroadcast(b);
                               }
