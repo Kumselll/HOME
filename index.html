@@ -32,4 +32,544 @@
     .habitat-contours svg { width: 100%; height: 100%; object-fit: cover; }
     .horizon-mist {
       position: fixed; left: -10%; right: -10%; bottom: -8%; height: 42vh;
-      background: radial-gradient(ellipse at 50% 100%, rgba(26,128,110,0.22), transparent 68
+      background: radial-gradient(ellipse at 50% 100%, rgba(26,128,110,0.22), transparent 68%), linear-gradient(to top, rgba(7,14,13,0.92), transparent);
+      filter: blur(22px); z-index: 0; pointer-events: none;
+    }
+    header, main { position: relative; z-index: 2; }
+    header {
+      width: 100%; max-width: 780px; margin: 0 auto; padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .orbit-dot {
+      width: 10px; height: 10px; border-radius: 999px; background: rgba(160,190,185,0.45);
+      transition: 0.35s ease;
+    }
+    .orbit-dot.live {
+      background: var(--emerald);
+      box-shadow: 0 0 0 6px var(--emerald-soft), 0 0 14px rgba(33,184,158,0.65);
+    }
+    .pill-btn {
+      background: var(--glass); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 16px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+    }
+    .pill-btn.danger { background: var(--danger-soft); border-color: rgba(248,113,113,0.35); color: #fecaca; }
+    main {
+      flex: 1; width: 100%; max-width: 620px; margin: 0 auto; padding: 4px 20px 56px;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+    }
+    .title-block { text-align: center; }
+    .title-block h1 { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(32px,5vw,44px); }
+    .live-status { margin: 6px 0 0; font-size: 13px; color: var(--muted); min-height: 20px; }
+    .core-stage { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 6px 0; isolation: isolate; }
+    .ground-reflection {
+      position: absolute; bottom: -8px; width: 168px; height: 30px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(46,224,194,0.38) 0%, transparent 76%); filter: blur(10px);
+      will-change: transform, opacity;
+    }
+    .mist-aura {
+      position: absolute; inset: -42px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle at 38% 34%, rgba(56,224,196,0.34), transparent 56%), radial-gradient(circle at 66% 68%, rgba(30,127,184,0.24), transparent 60%);
+      filter: blur(26px); will-change: transform, opacity;
+    }
+    .halo-outer {
+      position: absolute; inset: -14px; border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%; pointer-events: none;
+      background: radial-gradient(circle at 32% 28%, rgba(39,211,183,0.40), transparent 62%);
+      filter: blur(14px); will-change: transform, border-radius;
+    }
+    .pulse-membrane {
+      position: absolute; inset: 18px; border-radius: 49% 51% 48% 52% / 52% 48% 51% 49%; pointer-events: none;
+      border: 1.5px solid rgba(102,245,220,0.62); box-shadow: 0 0 28px rgba(39,211,183,0.32);
+      will-change: transform, border-radius, opacity;
+    }
+    .core-btn {
+      position: relative; z-index: 2; width: 138px; height: 138px; border-radius: 50%; border: none; overflow: hidden;
+      cursor: pointer; font-family: var(--font-ui); font-weight: 700; font-size: 12.5px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #fff; background: #092e29;
+      box-shadow: 0 26px 60px rgba(0,0,0,0.55), 0 0 42px rgba(39,211,183,0.28); will-change: transform;
+    }
+    .core-btn span { position: relative; z-index: 5; text-shadow: 0 2px 12px rgba(0,0,0,0.55); }
+    .core-btn::before {
+      content: ""; position: absolute; inset: -34%;
+      background: radial-gradient(circle at 28% 25%, rgba(162,255,238,0.85), transparent 46%), radial-gradient(circle at 75% 70%, rgba(23,152,132,0.95), rgba(7,36,32,0.98) 72%);
+      animation: driftA 7.5s ease-in-out infinite alternate;
+    }
+    @keyframes driftA { 0% { transform: translate(-8%,-6%) scale(1.02) rotate(0deg); } 100% { transform: translate(8%,7%) scale(1.18) rotate(22deg); } }
+    .micro-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .m-pill {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+      background: var(--sky-soft); color: #bfe5fa;
+    }
+    .search-arc {
+      width: 100%; display: flex; align-items: center; gap: 8px;
+      background: rgba(18,30,28,0.78); border: 1px solid var(--border);
+      border-radius: 999px; padding: 9px 9px 9px 22px;
+    }
+    .search-arc input { flex: 1; min-width: 0; border: none; outline: none; font-size: 15px; color: var(--text); background: transparent; }
+    .search-arc input::placeholder { color: rgba(226,239,235,0.46); }
+    .clear-btn { border: none; background: rgba(255,255,255,0.12); color: var(--text); width: 26px; height: 26px; border-radius: 999px; cursor: pointer; display: none; place-items: center; }
+    .clear-btn.show { display: inline-grid; }
+    .ask-btn {
+      border: none; border-radius: 999px; padding: 11px 22px; font-size: 12px; font-weight: 700;
+      text-transform: uppercase; color: #071916; background: linear-gradient(135deg,#4ce5ca,#1cb89d); cursor: pointer;
+    }
+    .results-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .empty-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+    .card { background: rgba(20,34,31,0.82); border-radius: 22px; padding: 16px 20px; border: 1px solid rgba(255,255,255,0.12); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--emerald-soft); color: #79f2db; }
+    .card-time { font-size: 11px; color: var(--muted); }
+    .card p { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.4; white-space: pre-wrap; }
+    .backdrop { position: fixed; inset: 0; background: rgba(4,8,8,0.56); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 20; }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    aside {
+      position: fixed; top: 0; right: 0; height: 100vh; width: min(380px,94vw);
+      background: rgba(14,24,22,0.97); border-left: 1px solid var(--border);
+      transform: translateX(102%); transition: 0.3s ease; z-index: 30; padding: 20px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    aside.open { transform: translateX(0); }
+    .drawer-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .x-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: var(--text); font-size: 18px; cursor: pointer; }
+    .cat-card { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .voice-grid { display: grid; gap: 8px; }
+    .v-card { padding: 11px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: rgba(255,255,255,0.04); text-align: left; cursor: pointer; color: var(--text); }
+    .v-card.selected { border-color: var(--emerald); background: rgba(33,184,158,0.14); }
+    .log-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
+    .log-item { padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.04); font-size: 12px; }
+    .log-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="habitat-contours" aria-hidden="true">
+    <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="rgba(160,225,212,0.18)" stroke-width="1">
+        <ellipse cx="600" cy="340" rx="220" ry="120" />
+        <ellipse cx="600" cy="340" rx="340" ry="185" />
+        <ellipse cx="600" cy="340" rx="470" ry="255" />
+        <ellipse cx="600" cy="340" rx="610" ry="330" />
+      </g>
+    </svg>
+  </div>
+  <div class="horizon-mist" aria-hidden="true"></div>
+
+  <header>
+    <div class="brand"><span id="topDot" class="orbit-dot"></span><span>AnıAsistan</span></div>
+    <button id="openDrawer" type="button" class="pill-btn">Ayarlar</button>
+  </header>
+
+  <main>
+    <div class="title-block">
+      <h1>İzler bizde.</h1>
+      <p id="liveStatus" class="live-status">Başlat'a bas: 3 dk bloklu kayıt ve sürekli dinleme başlar.</p>
+    </div>
+
+    <div id="coreStage" class="core-stage">
+      <div class="mist-aura"></div>
+      <div class="halo-outer"></div>
+      <div class="pulse-membrane"></div>
+      <button id="coreBtn" type="button" class="core-btn"><span id="coreLabel">Başlat</span></button>
+      <div class="ground-reflection"></div>
+    </div>
+
+    <div class="micro-pills">
+      <button type="button" id="pillWake" class="m-pill">Karakter: Afrodit</button>
+      <button type="button" id="pillSfx" class="m-pill">Ses: Açık</button>
+    </div>
+
+    <div class="search-arc">
+      <input id="qInput" placeholder="Aranacak kelime veya cümle..." aria-label="Geçmiş sorgusu" />
+      <button id="clearBtn" type="button" class="clear-btn">×</button>
+      <button id="btnAsk" type="button" class="ask-btn">Ara</button>
+    </div>
+
+    <div id="resultsWrap" class="results-wrap">
+      <p class="empty-hint">Kayıtlı 3 dakikalık bloklarda arama yapınca metinler burada açılır.</p>
+    </div>
+  </main>
+
+  <div id="backdrop" class="backdrop"></div>
+  <aside id="drawer">
+    <div class="drawer-top">
+      <h2 style="margin:0;font-size:16px;text-transform:uppercase;">Ayarlar</h2>
+      <button id="closeDrawer" type="button" class="x-btn">×</button>
+    </div>
+    <section class="cat-card">
+      <div id="voiceGrid" class="voice-grid"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnPreviewVoice" type="button" class="pill-btn" style="flex:1;">Dinle</button>
+        <button id="btnStopVoice" type="button" class="pill-btn">Dur</button>
+      </div>
+    </section>
+    <section class="cat-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">3 Dakikalık Blok Kayıtları</strong>
+        <button id="btnClearBlocks" type="button" class="pill-btn danger">Temizle</button>
+      </div>
+      <div id="blockList" class="log-list"></div>
+    </section>
+  </aside>
+
+  <script>
+    window.addEventListener("error", function(e) {
+      document.body.innerHTML = "<pre style='color:#fff;padding:20px;background:#0d1715;font-family:monospace;white-space:pre-wrap;'>" + e.error.stack + "</pre>";
+    });
+
+    const BLOCK_KEY = "ani_asistan_blocks_v3";
+    const BLOCK_MS = 3 * 60 * 1000;
+    const VOICES = [
+      { label: "Afrodit", aliases: ["afrodit", "afrodıt"], src: "./audio/afrodit_wake.mp3" },
+      { label: "Demeter", aliases: ["demeter", "demet"],  src: "./audio/demeter_wake.mp3" },
+      { label: "Athena",  aliases: ["athena", "atena"],    src: "./audio/atena_wake.mp3" },
+      { label: "Ares",    aliases: ["ares"],               src: "./audio/ares_wake.mp3" },
+      { label: "Apollon", aliases: ["apollon", "apollo"],  src: "./audio/apollon_wake.mp3" },
+      { label: "Hermes",  aliases: ["hermes"],             src: "./audio/hermes_wake.mp3" }
+    ];
+
+    let selectedVoice = VOICES[0];
+    let isRunning = false;
+    let soundEnabled = true;
+    let activeAudio = null;
+    let audioCtx = null;
+    let analyser = null;
+    let audioData = null;
+    let recognition = null;
+    let blockTimer = null;
+    let blockStart = Date.now();
+    let currentBlockText = "";
+    let lastSearchQuery = "";
+    let audioPulseUntil = 0;
+
+    const topDot = document.getElementById("topDot");
+    const coreLabel = document.getElementById("coreLabel");
+    const liveStatus = document.getElementById("liveStatus");
+    const coreBtn = document.getElementById("coreBtn");
+    const mistAura = document.querySelector(".mist-aura");
+    const haloOuter = document.querySelector(".halo-outer");
+    const pulseMembrane = document.querySelector(".pulse-membrane");
+    const groundRef = document.querySelector(".ground-reflection");
+    const qInput = document.getElementById("qInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const resultsWrap = document.getElementById("resultsWrap");
+
+    function hasNativeServiceBridge() {
+      return Boolean(window.AndroidBridge && typeof window.AndroidBridge.startBackgroundService === "function");
+    }
+
+    function triggerHaptic(ms = 24) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+        try { window.AndroidBridge.vibrate(ms); return; } catch (_) {}
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (_) {}
+      }
+    }
+
+    function bringToFront() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.bringToFront === "function") {
+        try { window.AndroidBridge.bringToFront(); } catch (_) {}
+      }
+    }
+
+    function ensureAnalyser(audioEl) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        audioData = new Uint8Array(analyser.frequencyBinCount);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (audioEl && !audioEl._connected) {
+        try {
+          const src = audioCtx.createMediaElementSource(audioEl);
+          src.connect(analyser);
+          audioEl._connected = true;
+        } catch (_) {}
+      }
+    }
+
+    function stopAudio() {
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+        activeAudio = null;
+      }
+      audioPulseUntil = 0;
+    }
+
+    function playWakeAudio(voice) {
+      if (!soundEnabled) return;
+      stopAudio();
+      const el = new Audio(voice.src);
+      activeAudio = el;
+      ensureAnalyser(el);
+      el.play().then(() => {
+        audioPulseUntil = Date.now() + 3500;
+      }).catch(() => {
+        liveStatus.textContent = `${voice.label} seçildi (${voice.src} çalınamadı).`;
+      });
+    }
+
+    function loadBlocks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(BLOCK_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveBlocks(list) {
+      localStorage.setItem(BLOCK_KEY, JSON.stringify(list.slice(-500)));
+    }
+
+    function renderBlockList() {
+      const list = loadBlocks().slice().reverse();
+      document.getElementById("blockList").innerHTML = list.length
+        ? list.map(b => `<div class="log-item"><div class="log-meta"><span>${b.range}</span><span>${b.date}</span></div><div>${b.text}</div></div>`).join("")
+        : `<div class="log-item" style="color:var(--muted);">Henüz 3 dk blok kaydı yok.</div>`;
+    }
+
+    function flushBlock(force = false) {
+      const txt = currentBlockText.trim();
+      if (!txt) return;
+      if (!force && Date.now() - blockStart < BLOCK_MS) return;
+      const now = new Date();
+      const fmt = d => d.toTimeString().slice(0, 5);
+      const list = loadBlocks();
+      list.push({
+        date: now.toLocaleDateString("tr-TR"),
+        range: `${fmt(new Date(blockStart))} - ${fmt(now)}`,
+        text: txt
+      });
+      saveBlocks(list);
+      currentBlockText = "";
+      blockStart = Date.now();
+      renderBlockList();
+    }
+
+    function runSearch(raw) {
+      const q = (raw || "").trim().toLowerCase();
+      clearBtn.classList.toggle("show", qInput.value.length > 0);
+      if (!q) return;
+      flushBlock(true);
+      lastSearchQuery = q;
+
+      const words = q.split(/\s+/).filter(w => w.length > 1);
+      const matches = loadBlocks().filter(b => {
+        const hay = b.text.toLowerCase();
+        return hay.includes(q) || (words.length > 0 && words.every(w => hay.includes(w)));
+      });
+
+      resultsWrap.innerHTML = matches.length
+        ? matches.map(m => `
+            <div class="card">
+              <div class="card-head">
+                <span class="tag">${m.date}</span>
+                <span class="card-time">${m.range}</span>
+              </div>
+              <p>${m.text}</p>
+            </div>
+          `).join("")
+        : `<div class="card"><p>"${raw}" için kayıtlı 3 dakikalık blok bulunamadı.</p></div>`;
+
+      resultsWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function escapeRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function handleTranscript(raw) {
+      const text = (raw || "").trim();
+      if (!text) return;
+      const lower = text.toLowerCase();
+
+      const wakeHit = VOICES.find(v =>
+        v.aliases.some(a => new RegExp(`(?:^|\\s)${escapeRegex(a)}(?:$|\\s)`, "i").test(lower))
+      );
+      if (wakeHit) {
+        selectedVoice = wakeHit;
+        renderVoices();
+        bringToFront();
+        triggerHaptic(28);
+        playWakeAudio(wakeHit);
+        liveStatus.textContent = `${wakeHit.label} uyandı — 3 dk kayıt devam ediyor.`;
+      }
+
+      if (/\b(bunu ara|şimdi ara)\b/i.test(lower)) {
+        const fallbackQ = lastSearchQuery || currentBlockText.split(/\s+/).slice(-4).join(" ");
+        if (fallbackQ) {
+          qInput.value = fallbackQ;
+          runSearch(fallbackQ);
+        }
+        return;
+      }
+
+      const cmdMatch = lower.match(/(.+?)\s+(?:ara|bul)$/i);
+      if (cmdMatch) {
+        let query = cmdMatch[1].trim();
+        VOICES.forEach(v => v.aliases.forEach(a => {
+          query = query.replace(new RegExp(`(?:^|\\s)${escapeRegex(a)}(?:$|\\s)`, "gi"), " ").trim();
+        }));
+        const finalQ = query || lastSearchQuery;
+        if (finalQ) {
+          qInput.value = finalQ;
+          runSearch(finalQ);
+        }
+        return;
+      }
+
+      if (!currentBlockText) blockStart = Date.now();
+      currentBlockText += (currentBlockText ? " " : "") + text;
+      flushBlock(false);
+    }
+
+    function startContinuousSession() {
+      isRunning = true;
+      topDot.classList.add("live");
+      coreLabel.textContent = "Durdur";
+      blockStart = Date.now();
+      liveStatus.textContent = "3 dk bloklu kayıt ve sürekli dinleme aktif.";
+
+      clearInterval(blockTimer);
+      blockTimer = setInterval(() => flushBlock(true), BLOCK_MS);
+
+      if (hasNativeServiceBridge()) {
+        try { window.AndroidBridge.startBackgroundService(); } catch (_) {}
+        return;
+      }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        liveStatus.textContent = "WebView konuşma API'si yok; 3 dk blok sayacı çalışıyor.";
+        return;
+      }
+      if (!recognition) {
+        recognition = new SR();
+        recognition.lang = "tr-TR";
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.onresult = e => {
+          const last = e.results[e.results.length - 1];
+          if (last && last[0]) handleTranscript(last[0].transcript);
+        };
+        recognition.onerror = () => {};
+        recognition.onend = () => {
+          if (isRunning && !hasNativeServiceBridge()) {
+            setTimeout(() => { try { recognition.start(); } catch (_) {} }, 350);
+          }
+        };
+      }
+      try { recognition.start(); } catch (_) {}
+    }
+
+    function stopContinuousSession() {
+      isRunning = false;
+      topDot.classList.remove("live");
+      coreLabel.textContent = "Başlat";
+      clearInterval(blockTimer);
+      flushBlock(true);
+      if (recognition) { try { recognition.stop(); } catch (_) {} }
+      if (window.AndroidBridge && typeof window.AndroidBridge.stopBackgroundService === "function") {
+        try { window.AndroidBridge.stopBackgroundService(); } catch (_) {}
+      }
+      liveStatus.textContent = "Kayıt durduruldu ve son blok kaydedildi.";
+    }
+
+    coreBtn.onclick = () => {
+      triggerHaptic(26);
+      if (!isRunning) startContinuousSession();
+      else stopContinuousSession();
+    };
+
+    document.getElementById("btnAsk").onclick = () => { triggerHaptic(16); runSearch(qInput.value); };
+    qInput.addEventListener("input", () => clearBtn.classList.toggle("show", qInput.value.length > 0));
+    qInput.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(qInput.value); });
+    clearBtn.onclick = () => { qInput.value = ""; clearBtn.classList.remove("show"); };
+
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const setDrawer = open => { triggerHaptic(16); drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
+    document.getElementById("openDrawer").onclick = () => setDrawer(true);
+    document.getElementById("closeDrawer").onclick = () => setDrawer(false);
+    backdrop.onclick = () => setDrawer(false);
+    document.getElementById("pillWake").onclick = () => setDrawer(true);
+
+    document.getElementById("pillSfx").onclick = e => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
+      triggerHaptic(18);
+      if (!soundEnabled) stopAudio();
+    };
+    document.getElementById("btnPreviewVoice").onclick = () => { triggerHaptic(22); playWakeAudio(selectedVoice); };
+    document.getElementById("btnStopVoice").onclick = () => { triggerHaptic(16); stopAudio(); };
+    document.getElementById("btnClearBlocks").onclick = () => {
+      triggerHaptic(24);
+      localStorage.removeItem(BLOCK_KEY);
+      currentBlockText = "";
+      renderBlockList();
+    };
+
+    function renderVoices() {
+      document.getElementById("pillWake").textContent = `Karakter: ${selectedVoice.label}`;
+      document.getElementById("voiceGrid").innerHTML = VOICES.map(v => `
+        <button type="button" class="v-card ${v.label === selectedVoice.label ? "selected" : ""}" data-label="${v.label}">
+          <strong>${v.label}</strong>
+        </button>
+      `).join("");
+      document.querySelectorAll(".v-card").forEach(btn => {
+        btn.onclick = () => {
+          selectedVoice = VOICES.find(x => x.label === btn.dataset.label) || selectedVoice;
+          triggerHaptic(18);
+          renderVoices();
+        };
+      });
+    }
+
+    function animateOrb(now) {
+      const t = now * 0.001;
+      let energy = 0;
+      if (analyser && audioData && activeAudio && !activeAudio.paused) {
+        analyser.getByteFrequencyData(audioData);
+        let sum = 0;
+        for (let i = 0; i < audioData.length; i++) sum += audioData[i];
+        energy = Math.min(1, (sum / audioData.length) / 95);
+      } else if (Date.now() < audioPulseUntil) {
+        energy = 0.38 + 0.22 * Math.sin(t * 10);
+      } else if (isRunning) {
+        energy = 0.14 + 0.1 * Math.sin(t * 3.1);
+      }
+
+      const breath = Math.sin(t * (isRunning ? 2.0 : 1.05));
+      const scale = (isRunning ? 1.03 : 0.99) + breath * (isRunning ? 0.045 : 0.022) + energy * 0.1;
+      coreBtn.style.transform = `scale(${scale.toFixed(4)})`;
+
+      const r1 = 48 + Math.sin(t * 1.1) * 7;
+      const r2 = 52 + Math.cos(t * 0.9) * 7;
+      const morph = `${r1.toFixed(1)}% ${(100 - r1).toFixed(1)}% ${r2.toFixed(1)}% ${(100 - r2).toFixed(1)}% / 50% 48% 52% 50%`;
+
+      haloOuter.style.borderRadius = morph;
+      haloOuter.style.transform = `scale(${(1.03 + breath * 0.05 + energy * 0.16).toFixed(4)}) rotate(${(t * (isRunning ? 15 : 7)).toFixed(1)}deg)`;
+      pulseMembrane.style.borderRadius = morph;
+      pulseMembrane.style.transform = `scale(${(0.99 + breath * 0.04 + energy * 0.12).toFixed(4)})`;
+      mistAura.style.opacity = isRunning ? "0.95" : "0.52";
+      groundRef.style.transform = `scaleX(${(0.95 + breath * 0.05 + energy * 0.12).toFixed(3)})`;
+      requestAnimationFrame(animateOrb);
+    }
+    requestAnimationFrame(animateOrb);
+
+    window.handleNativeTranscript = function (text) {
+      handleTranscript(text);
+    };
+
+    renderVoices();
+    renderBlockList();
+  </script>
+</body>
+</html>
