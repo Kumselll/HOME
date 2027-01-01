@@ -29,14 +29,17 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          mkdir -p app/src/main/java/com/example/home
+          PKG_DIR="app/src/main/java/com/aniasistan/app"
+          mkdir -p "$PKG_DIR"
           mkdir -p app/src/main/assets
-          mkdir -p app/src/main/res
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/res/drawable
 
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
           cat << 'EOF' > settings.gradle
-          rootProject.name = "Home"
+          rootProject.name = "AniAsistan"
           include ':app'
           EOF
 
@@ -70,12 +73,12 @@ jobs:
           }
 
           android {
-              namespace 'com.example.home'
+              namespace 'com.aniasistan.app'
               compileSdk 33
 
               defaultConfig {
-                  applicationId "com.example.home"
-                  minSdk 21
+                  applicationId "com.aniasistan.app"
+                  minSdk 24
                   targetSdk 33
                   versionCode 1
                   versionName "1.0"
@@ -92,16 +95,61 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">AnıAsistan</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_bg.xml
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#121826" android:endColor="#2B1E4A" android:angle="135"/>
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_fg.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#F5C26B"
+                  android:pathData="M54,24A30,30 0 1,0 84,54A30,30 0 0,0 54,24ZM54,36A18,18 0 1,1 36,54A18,18 0 0,1 54,36Z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_bg"/>
+              <foreground android:drawable="@drawable/ic_launcher_fg"/>
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_bg"/>
+              <foreground android:drawable="@drawable/ic_launcher_fg"/>
+          </adaptive-icon>
+          EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
               <application
-                  android:label="Home"
+                  android:label="@string/app_name"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
                   android:supportsRtl="true"
+                  android:usesCleartextTraffic="true"
                   android:theme="@style/Theme.AppCompat.Light.NoActionBar">
                   <activity
                       android:name=".MainActivity"
-                      android:exported="true">
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
@@ -111,48 +159,99 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/example/home/MainActivity.java
-          package com.example.home;
+          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
+          package com.aniasistan.app;
 
+          import android.Manifest;
+          import android.content.Context;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
           import android.os.Bundle;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.os.VibratorManager;
+          import android.view.View;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
           import android.webkit.WebView;
+          import android.webkit.WebViewClient;
           import androidx.appcompat.app.AppCompatActivity;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
 
           public class MainActivity extends AppCompatActivity {
+              private WebView webView;
+
+              public class NativeBridge {
+                  @JavascriptInterface
+                  public void vibrate(int ms) {
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                              VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                              if (vm != null) {
+                                  vm.getDefaultVibrator().vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                              }
+                          } else {
+                              Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                              if (v != null) {
+                                  v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                  }
+              }
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  WebView webView = new WebView(this);
-                  webView.getSettings().setJavaScriptEnabled(true);
-                  webView.getSettings().setDomStorageEnabled(true);
+
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, 101);
+                  }
+
+                  webView = new WebView(this);
+                  webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setAllowFileAccess(true);
+                  s.setAllowContentAccess(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+
+                  webView.addJavascriptInterface(new NativeBridge(), "AndroidBridge");
+
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onPermissionRequest(final PermissionRequest request) {
+                          runOnUiThread(() -> request.grant(request.getResources()));
+                      }
+                  });
+
                   setContentView(webView);
                   webView.loadUrl("file:///android_asset/index.html");
               }
           }
           EOF
 
-          cat << 'EOF' > app/src/main/assets/index.html
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <title>Home</title>
-          </head>
-          <body>
-            <h1>Home App</h1>
-          </body>
-          </html>
-          EOF
-
-          if [ -f "index.html" ]; then cp -f index.html app/src/main/assets/; fi
-          for f in *.css; do if [ -f "$f" ]; then cp -f "$f" app/src/main/assets/; fi; done
-          for f in *.js; do if [ -f "$f" ]; then cp -f "$f" app/src/main/assets/; fi; done
-          if [ -d "audio" ]; then cp -rf audio/* app/src/main/assets/ || true; fi
+          # Depodaki web dosyalarını ve alt klasörleri (audio, assets, css, js, img vb.) koruyarak kopyala
+          for item in index.html manifest.webmanifest app.js main.js style.css styles.css; do
+            if [ -f "$item" ]; then cp -f "$item" app/src/main/assets/; fi
+          done
+          for dir in audio assets css js img images sounds media; do
+            if [ -d "$dir" ]; then
+              mkdir -p "app/src/main/assets/$dir"
+              cp -rf "$dir/." "app/src/main/assets/$dir/" || true
+            fi
+          done
 
           gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: AniAsistan-debug
           path: app/build/outputs/apk/debug/app-debug.apk
