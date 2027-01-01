@@ -1,7 +1,8 @@
 name: Build Android APK
 
 on:
-  push:    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
 
 jobs:
   build:
@@ -16,9 +17,11 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Android Project and Build
+    - name: Setup Android Project & Build
       run: |
-        mkdir -p app/src/main/java/com/example/home app/src/main/assets app/src/main/res
+        mkdir -p app/src/main/java/com/example/home
+        mkdir -p app/src/main/assets
+        mkdir -p app/src/main/res
         
         echo "include ':app'" > settings.gradle
 
@@ -32,6 +35,8 @@ jobs:
                 applicationId "com.example.home"
                 minSdk 21
                 targetSdk 33
+                versionCode 1
+                versionName "1.0"
             }
         }
         dependencies {
@@ -45,6 +50,7 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET"/>
             <application
                 android:label="Home"
+                android:supportsRtl="true"
                 android:theme="@style/Theme.AppCompat.Light.NoActionBar">
                 <activity android:name=".MainActivity"
                     android:exported="true">
@@ -62,6 +68,7 @@ jobs:
         import android.os.Bundle;
         import android.webkit.WebView;
         import androidx.appcompat.app.AppCompatActivity;
+
         public class MainActivity extends AppCompatActivity {
             @Override
             protected void onCreate(Bundle savedInstanceState) {
