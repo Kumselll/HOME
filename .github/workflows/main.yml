@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android SDK 33
+      - name: Install Android SDK 34
         run: |
           set -e
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
@@ -33,8 +33,8 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" \
             "platform-tools" \
-            "platforms;android-33" \
-            "build-tools;33.0.2"
+            "platforms;android-34" \
+            "build-tools;34.0.0"
 
       - name: Create Android project structure
         run: |
@@ -105,13 +105,13 @@ jobs:
           }
           android {
               namespace 'com.aniasistan.app'
-              compileSdk 33
+              compileSdk 34
               defaultConfig {
                   applicationId "com.aniasistan.app"
                   minSdk 24
                   targetSdk 33
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
               buildTypes {
                   release {
@@ -310,150 +310,4 @@ jobs:
           import android.speech.RecognizerIntent;
           import android.speech.SpeechRecognizer;
           import androidx.core.app.NotificationCompat;
-          import java.util.ArrayList;
-
-          public class VoiceForegroundService extends Service {
-              public static final String ACTION_START = "ACTION_START";
-              public static final String ACTION_STOP = "ACTION_STOP";
-              private static final String CHANNEL_ID = "ani_asistan_voice";
-
-              private SpeechRecognizer recognizer;
-              private Handler mainHandler;
-              private boolean isStopping = false;
-              private final Runnable restartRunnable = this::startListeningInternal;
-
-              @Override
-              public void onCreate() {
-                  super.onCreate();
-                  mainHandler = new Handler(Looper.getMainLooper());
-                  createNotificationChannel();
-              }
-
-              @Override
-              public int onStartCommand(Intent intent, int flags, int startId) {
-                  String action = intent != null ? intent.getAction() : ACTION_START;
-                  if (ACTION_STOP.equals(action)) {
-                      stopListeningAndSelf();
-                      return START_NOT_STICKY;
-                  }
-                  isStopping = false;
-                  startForeground(1, buildNotification("AnıAsistan dinliyor..."));
-                  scheduleRestart(300);
-                  return START_STICKY;
-              }
-
-              private void scheduleRestart(long delayMs) {
-                  if (isStopping || mainHandler == null) return;
-                  mainHandler.removeCallbacks(restartRunnable);
-                  mainHandler.postDelayed(restartRunnable, delayMs);
-              }
-
-              private void startListeningInternal() {
-                  if (isStopping) return;
-                  try {
-                      if (recognizer != null) {
-                          recognizer.cancel();
-                          recognizer.destroy();
-                          recognizer = null;
-                      }
-                      if (!SpeechRecognizer.isRecognitionAvailable(this)) return;
-                      recognizer = SpeechRecognizer.createSpeechRecognizer(this);
-                      recognizer.setRecognitionListener(new RecognitionListener() {
-                          @Override public void onReadyForSpeech(Bundle params) {}
-                          @Override public void onBeginningOfSpeech() {}
-                          @Override public void onRmsChanged(float rmsdB) {}
-                          @Override public void onBufferReceived(byte[] buffer) {}
-                          @Override public void onEndOfSpeech() {}
-                          @Override public void onPartialResults(Bundle partialResults) {}
-                          @Override public void onEvent(int eventType, Bundle params) {}
-
-                          @Override
-                          public void onError(int error) {
-                              if (isStopping) return;
-                              long delay = (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_NO_MATCH)
-                                  ? 3500 : 2500;
-                              scheduleRestart(delay);
-                          }
-
-                          @Override
-                          public void onResults(Bundle results) {
-                              if (isStopping) return;
-                              ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                              if (matches != null && !matches.isEmpty()) {
-                                  Intent b = new Intent("com.aniasistan.app.TRANSCRIPT");
-                                  b.setPackage(getPackageName());
-                                  b.putExtra("text", matches.get(0));
-                                  sendBroadcast(b);
-                              }
-                              scheduleRestart(2500);
-                          }
-                      });
-
-                      Intent recIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                      recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                      recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
-                      recIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-                      recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
-                      recognizer.startListening(recIntent);
-                  } catch (Exception e) {
-                      scheduleRestart(3500);
-                  }
-              }
-
-              private void stopListeningAndSelf() {
-                  isStopping = true;
-                  if (mainHandler != null) {
-                      mainHandler.removeCallbacksAndMessages(null);
-                  }
-                  if (recognizer != null) {
-                      try { recognizer.cancel(); } catch (Exception ignored) {}
-                      try { recognizer.destroy(); } catch (Exception ignored) {}
-                      recognizer = null;
-                  }
-                  stopForeground(true);
-                  stopSelf();
-              }
-
-              @Override
-              public void onDestroy() {
-                  stopListeningAndSelf();
-                  super.onDestroy();
-              }
-
-              @Override
-              public IBinder onBind(Intent intent) {
-                  return null;
-              }
-
-              private void createNotificationChannel() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(
-                          CHANNEL_ID,
-                          "AnıAsistan Dinleme Servisi",
-                          NotificationManager.IMPORTANCE_LOW
-                      );
-                      NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(ch);
-                  }
-              }
-
-              private Notification buildNotification(String text) {
-                  return new NotificationCompat.Builder(this, CHANNEL_ID)
-                      .setContentTitle("AnıAsistan")
-                      .setContentText(text)
-                      .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                      .setOngoing(true)
-                      .build();
-              }
-          }
-          EOF
-
-      - name: Build Debug APK
-        run: |
-          ./gradlew assembleDebug --no-daemon --stacktrace
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: AniAsistan-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          import java.util
