@@ -17,6 +17,9 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    - name: Install Gradle
+      uses: gradle/gradle-build-action@v2
+
     - name: Setup Android Project & Build
       run: |
         mkdir -p app/src/main/java/com/example/home
@@ -86,8 +89,7 @@ jobs:
         for f in *.js; do if [ -f "$f" ]; then cp -f "$f" app/src/main/assets/; fi; done
         if [ -d "audio" ]; then cp -rf audio/* app/src/main/assets/ || true; fi
 
-        chmod +x gradlew
-        ./gradlew assembleDebug
+        gradle assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
