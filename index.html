@@ -3,397 +3,589 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d1715" />
+  <meta name="theme-color" content="#0b1412" />
   <title>AnıAsistan</title>
   <style>
     :root {
-      --bg-deep: #0b1412; --bg-mid: #10201d;
-      --glass: rgba(255,255,255,0.08); --border: rgba(255,255,255,0.14);
-      --text: #edf4f2; --muted: rgba(226,239,235,0.65);
-      --emerald: #21b89e; --emerald-soft: rgba(33,184,158,0.16);
-      --sky-soft: rgba(94,185,230,0.16);
+      --bg-deep: #0b1412;
+      --bg-mid: #10201d;
+      --card: rgba(19,33,30,0.92);
+      --glass: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.14);
+      --text: #eef5f3;
+      --muted: rgba(226,239,235,0.68);
+      --emerald: #21b89e;
+      --emerald-soft: rgba(33,184,158,0.16);
       --danger-soft: rgba(239,68,68,0.16);
+      --highlight: rgba(33,184,158,0.40);
       --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; min-height: 100vh; font-family: var(--font-ui); color: var(--text);
       background:
-        radial-gradient(circle at 50% 34%, rgba(33,184,158,0.20), transparent 45%),
-        radial-gradient(circle at 18% 12%, rgba(94,185,230,0.12), transparent 42%),
+        radial-gradient(circle at 50% 14%, rgba(33,184,158,0.18), transparent 46%),
         linear-gradient(175deg, var(--bg-mid) 0%, var(--bg-deep) 65%, #070d0c 100%);
-      display: flex; flex-direction: column; overflow-x: hidden;
+      display: flex; flex-direction: column;
     }
     header {
-      width: 100%; max-width: 780px; margin: 0 auto; padding: 20px 24px;
-      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; max-width: 740px; margin: 0 auto; padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
-    .orbit-dot {
-      width: 10px; height: 10px; border-radius: 999px; background: rgba(160,190,185,0.45);
-      transition: 0.35s ease;
+    .dot {
+      width: 10px; height: 10px; border-radius: 999px; background: rgba(160,190,185,0.4);
+      transition: 0.25s;
     }
-    .orbit-dot.live {
-      background: var(--emerald);
-      box-shadow: 0 0 0 6px var(--emerald-soft), 0 0 14px rgba(33,184,158,0.65);
-    }
-    .pill-btn {
+    .dot.live { background: var(--emerald); box-shadow: 0 0 0 6px var(--emerald-soft), 0 0 14px rgba(33,184,158,0.7); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
       background: var(--glass); border: 1px solid var(--border); color: var(--text);
-      padding: 9px 16px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+      padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .pill-btn.danger { background: var(--danger-soft); border-color: rgba(248,113,113,0.35); color: #fecaca; }
+    .btn.danger { background: var(--danger-soft); border-color: rgba(248,113,113,0.35); color: #fecaca; }
+    .btn.primary { background: linear-gradient(135deg,#4ce5ca,#1cb89d); color: #071916; border: none; font-weight: 700; }
     main {
-      flex: 1; width: 100%; max-width: 620px; margin: 0 auto; padding: 4px 20px 56px;
-      display: flex; flex-direction: column; align-items: center; gap: 18px;
+      flex: 1; width: 100%; max-width: 700px; margin: 0 auto; padding: 4px 16px 64px;
+      display: flex; flex-direction: column; gap: 14px;
     }
-    .title-block { text-align: center; }
-    .title-block h1 { margin: 0; font-weight: 500; font-size: clamp(30px,5vw,42px); }
-    .live-status { margin: 6px 0 0; font-size: 13px; color: var(--muted); min-height: 20px; }
-    .core-stage { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 6px 0; }
-    .halo-outer {
-      position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
-      background: radial-gradient(circle at 32% 28%, rgba(39,211,183,0.40), transparent 62%);
-      filter: blur(14px);
+    .recorder-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
-    .core-btn {
-      position: relative; z-index: 2; width: 138px; height: 138px; border-radius: 50%; border: none;
-      cursor: pointer; font-weight: 700; font-size: 13px; letter-spacing: 0.12em;
-      text-transform: uppercase; color: #fff;
-      background: radial-gradient(circle at 30% 25%, #4ce5ca, #147a6a 65%, #092e29 100%);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 0 36px rgba(39,211,183,0.30);
+    .rec-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .rec-status { font-size: 15px; font-weight: 700; }
+    .rec-sub { font-size: 12px; color: var(--muted); }
+    .rec-btn {
+      min-width: 98px; height: 48px; border-radius: 999px; border: none; font-weight: 700;
+      font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+      background: linear-gradient(135deg,#4ce5ca,#1cb89d); color: #071916;
     }
-    .micro-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .m-pill {
-      font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
-      background: var(--sky-soft); color: #bfe5fa;
+    .rec-btn.stop { background: #ef4444; color: #fff; }
+    .live-stream {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(33,184,158,0.28);
+      border-radius: 16px; padding: 12px 15px; font-size: 14px; line-height: 1.5;
+      color: rgba(238,245,243,0.92); display: none;
     }
-    .search-arc {
-      width: 100%; display: flex; align-items: center; gap: 8px;
-      background: rgba(18,30,28,0.78); border: 1px solid var(--border);
-      border-radius: 999px; padding: 9px 9px 9px 22px;
+    .live-stream.show { display: block; }
+    .live-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #79f2db; margin-bottom: 4px; font-weight: 700; }
+    .search-bar {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(13,25,23,0.95); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 8px 7px 16px;
     }
-    .search-arc input { flex: 1; min-width: 0; border: none; outline: none; font-size: 15px; color: var(--text); background: transparent; }
-    .search-arc input::placeholder { color: rgba(226,239,235,0.46); }
-    .clear-btn { border: none; background: rgba(255,255,255,0.12); color: var(--text); width: 26px; height: 26px; border-radius: 999px; cursor: pointer; display: none; place-items: center; }
+    .search-bar input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      color: var(--text); font-size: 15px;
+    }
+    .search-bar input::placeholder { color: rgba(226,239,235,0.45); }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07); color: var(--text); cursor: pointer;
+      display: inline-grid; place-items: center; font-size: 15px;
+    }
+    .icon-btn.listening {
+      background: rgba(239,68,68,0.25); border-color: #f87171; color: #fecaca;
+      box-shadow: 0 0 0 5px rgba(239,68,68,0.14);
+    }
+    .clear-btn { display: none; }
     .clear-btn.show { display: inline-grid; }
-    .ask-btn {
-      border: none; border-radius: 999px; padding: 11px 22px; font-size: 12px; font-weight: 700;
-      text-transform: uppercase; color: #071916; background: linear-gradient(135deg,#4ce5ca,#1cb89d); cursor: pointer;
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
     }
-    .results-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-    .empty-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-    .card { background: rgba(20,34,31,0.82); border-radius: 20px; padding: 16px 20px; border: 1px solid rgba(255,255,255,0.12); }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--emerald-soft); color: #79f2db; }
-    .card-time { font-size: 11px; color: var(--muted); }
-    .card p { margin: 0; font-size: 16px; line-height: 1.45; white-space: pre-wrap; }
-    .backdrop { position: fixed; inset: 0; background: rgba(4,8,8,0.56); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 20; }
-    .backdrop.open { opacity: 1; pointer-events: auto; }
-    aside {
-      position: fixed; top: 0; right: 0; height: 100vh; width: min(380px,94vw);
-      background: rgba(14,24,22,0.97); border-left: 1px solid var(--border);
-      transform: translateX(102%); transition: 0.3s ease; z-index: 30; padding: 20px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 16px;
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--muted); font-size: 12px; cursor: pointer;
     }
-    aside.open { transform: translateX(0); }
-    .drawer-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .x-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: var(--text); font-size: 18px; cursor: pointer; }
-    .cat-card { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .voice-grid { display: grid; gap: 8px; }
-    .v-card { padding: 11px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: rgba(255,255,255,0.04); text-align: left; cursor: pointer; color: var(--text); }
-    .v-card.selected { border-color: var(--emerald); background: rgba(33,184,158,0.14); }
-    .log-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
-    .log-item { padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.04); font-size: 12px; }
-    .log-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+    .chip.active { background: var(--emerald-soft); border-color: var(--emerald); color: #79f2db; font-weight: 600; }
+    .stats { font-size: 12px; color: var(--muted); }
+    .results { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px 17px; display: flex; flex-direction: column; gap: 8px; cursor: pointer;
+    }
+    .card.latest { border-color: rgba(76,229,202,0.55); box-shadow: 0 6px 24px rgba(0,0,0,0.22); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-latest {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 8px; border-radius: 999px; background: #4ce5ca; color: #071916;
+    }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--emerald-soft); color: #79f2db;
+    }
+    .time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .card-text { margin: 0; font-size: 15.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .context-box {
+      display: none; border-top: 1px solid var(--border); padding-top: 9px;
+      font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    }
+    .card.expanded .context-box { display: block; }
+    mark { background: var(--highlight); color: #fff; padding: 1px 4px; border-radius: 5px; }
+    .del-btn {
+      background: transparent; border: none; color: rgba(248,113,113,0.85);
+      font-size: 12px; cursor: pointer; padding: 4px 6px;
+    }
+    .empty { text-align: center; color: var(--muted); font-size: 13.5px; padding: 28px 10px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><span id="topDot" class="orbit-dot"></span><span>AnıAsistan</span></div>
-    <button id="openDrawer" type="button" class="pill-btn">Ayarlar</button>
+    <div class="brand"><span id="topDot" class="dot"></span><span>AnıAsistan</span></div>
+    <div class="toolbar">
+      <button id="btnExport" type="button" class="btn">TXT İndir</button>
+      <button id="btnClearAll" type="button" class="btn danger">Tümünü Sil</button>
+    </div>
   </header>
 
   <main>
-    <div class="title-block">
-      <h1>İzler bizde.</h1>
-      <p id="liveStatus" class="live-status">Başlat'a bas: 3 dk bloklu kayıt ve sürekli dinleme başlar.</p>
+    <section class="recorder-box">
+      <div class="rec-info">
+        <div id="statusText" class="rec-status">Kayıt kapalı</div>
+        <div id="timerText" class="rec-sub">Tamamen yerel · Her 1 dakikada güvenli kayıt noktası</div>
+      </div>
+      <button id="recBtn" type="button" class="rec-btn">Başlat</button>
+    </section>
+
+    <div id="liveStream" class="live-stream">
+      <div class="live-label">Canlı Akış</div>
+      <div id="livePreview"></div>
     </div>
 
-    <div class="core-stage">
-      <div class="halo-outer"></div>
-      <button id="coreBtn" type="button" class="core-btn"><span id="coreLabel">Başlat</span></button>
+    <div class="search-bar">
+      <input id="qInput" type="search" placeholder="Kelime yaz veya mikrofona konuşarak ara..." autocomplete="off" />
+      <button id="clearBtn" type="button" class="icon-btn clear-btn" title="Temizle">×</button>
+      <button id="micSearchBtn" type="button" class="icon-btn" title="Sesli Arama">🎙️</button>
+      <button id="searchBtn" type="button" class="btn primary">Ara</button>
     </div>
 
-    <div class="micro-pills">
-      <button type="button" id="pillWake" class="m-pill">Karakter: Afrodit</button>
-      <button type="button" id="pillSfx" class="m-pill">Ses: Açık</button>
+    <div class="filters">
+      <div class="filter-group">
+        <button type="button" class="chip active" data-range="all">Tümü</button>
+        <button type="button" class="chip" data-range="today">Bugün</button>
+        <button type="button" class="chip" data-range="7d">Son 7 Gün</button>
+      </div>
+      <div id="statsText" class="stats">0 kayıt</div>
     </div>
 
-    <div class="search-arc">
-      <input id="qInput" placeholder="Aranacak kelime veya cümle..." aria-label="Geçmiş sorgusu" />
-      <button id="clearBtn" type="button" class="clear-btn">×</button>
-      <button id="btnAsk" type="button" class="ask-btn">Ara</button>
-    </div>
-
-    <div id="resultsWrap" class="results-wrap">
-      <p class="empty-hint">Kayıtlı 3 dakikalık bloklarda arama yapınca metinler burada açılır.</p>
-    </div>
+    <section id="results" class="results"></section>
   </main>
 
-  <div id="backdrop" class="backdrop"></div>
-  <aside id="drawer">
-    <div class="drawer-top">
-      <h2 style="margin:0;font-size:16px;text-transform:uppercase;">Ayarlar</h2>
-      <button id="closeDrawer" type="button" class="x-btn">×</button>
-    </div>
-    <section class="cat-card">
-      <div id="voiceGrid" class="voice-grid"></div>
-      <div style="display:flex;gap:8px;">
-        <button id="btnPreviewVoice" type="button" class="pill-btn" style="flex:1;">Dinle</button>
-        <button id="btnStopVoice" type="button" class="pill-btn">Dur</button>
-      </div>
-    </section>
-    <section class="cat-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">3 Dakikalık Blok Kayıtları</strong>
-        <button id="btnClearBlocks" type="button" class="pill-btn danger">Temizle</button>
-      </div>
-      <div id="blockList" class="log-list"></div>
-    </section>
-  </aside>
-
   <script>
-    const BLOCK_KEY = "ani_asistan_blocks_v3";
-    const BLOCK_MS = 3 * 60 * 1000;
-    const VOICES = [
-      { label: "Afrodit", aliases: ["afrodit", "afrodıt"], src: "./afrodit_wake.mp3" },
-      { label: "Demeter", aliases: ["demeter", "demet"],  src: "./demeter_wake.mp3" },
-      { label: "Athena",  aliases: ["athena", "atena"],    src: "./atena_wake.mp3" },
-      { label: "Ares",    aliases: ["ares"],               src: "./ares_wake.mp3" },
-      { label: "Apollon", aliases: ["apollon", "apollo"],  src: "./apollon_wake.mp3" },
-      { label: "Hermes",  aliases: ["hermes"],             src: "./hermes_wake.mp3" }
-    ];
+    const LEGACY_KEY = "ani_asistan_entries_v1";
+    const DB_NAME = "AniAsistanLocalDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "entries";
+    const CHECKPOINT_MS = 60 * 1000;
 
-    let selectedVoice = VOICES[0];
+    let db = null;
+    let cachedEntries = [];
     let isRunning = false;
-    let soundEnabled = true;
-    let activeAudio = null;
-    let blockTimer = null;
-    let blockStart = Date.now();
-    let currentBlockText = "";
-    let lastSearchQuery = "";
+    let isVoiceSearching = false;
+    let checkpointTimer = null;
+    let tickTimer = null;
+    let segmentStart = Date.now();
+    let currentSegmentText = "";
+    let activeRange = "all";
+    let webSearchRec = null;
 
     const topDot = document.getElementById("topDot");
-    const coreLabel = document.getElementById("coreLabel");
-    const liveStatus = document.getElementById("liveStatus");
-    const coreBtn = document.getElementById("coreBtn");
+    const statusText = document.getElementById("statusText");
+    const timerText = document.getElementById("timerText");
+    const recBtn = document.getElementById("recBtn");
+    const liveStream = document.getElementById("liveStream");
+    const livePreview = document.getElementById("livePreview");
     const qInput = document.getElementById("qInput");
     const clearBtn = document.getElementById("clearBtn");
-    const resultsWrap = document.getElementById("resultsWrap");
+    const micSearchBtn = document.getElementById("micSearchBtn");
+    const resultsEl = document.getElementById("results");
+    const statsText = document.getElementById("statsText");
 
-    function hasNativeServiceBridge() {
-      return Boolean(window.AndroidBridge && typeof window.AndroidBridge.startBackgroundService === "function");
+    function normalizeTR(str) {
+      return (str || "")
+        .toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i")
+        .replace(/ş/g, "s")
+        .replace(/ğ/g, "g")
+        .replace(/ç/g, "c")
+        .replace(/ö/g, "o")
+        .replace(/ü/g, "u");
     }
 
-    function triggerHaptic(ms = 24) {
-      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
-        try { window.AndroidBridge.vibrate(ms); return; } catch (_) {}
-      }
-      if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch (_) {}
-      }
+    function escapeHtml(s) {
+      return (s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
-    function stopAudio() {
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-      }
-      if (activeAudio) {
-        try {
-          activeAudio.pause();
-          activeAudio.currentTime = 0;
-        } catch (_) {}
-        activeAudio = null;
-      }
-    }
-
-    function speakFallback(voice) {
-      if (!("speechSynthesis" in window)) return false;
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = (query || "").trim();
+      if (!q) return safe;
+      const tokens = q.split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      if (!tokens.length) return safe;
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(voice.label + " hazır.");
-        utter.lang = "tr-TR";
-        window.speechSynthesis.speak(utter);
-        return true;
+        const re = new RegExp("(" + tokens.join("|") + ")", "gi");
+        return safe.replace(re, "<mark>$1</mark>");
       } catch (_) {
-        return false;
+        return safe;
       }
     }
 
-    function playWakeAudio(voice) {
-      if (!soundEnabled) return;
-      stopAudio();
-      const el = new Audio(voice.src);
-      el.preload = "auto";
-      activeAudio = el;
-
-      el.addEventListener("playing", () => {
-        liveStatus.textContent = voice.label + " sesi çalınıyor.";
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = e => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            const store = database.createObjectStore(STORE_NAME, { keyPath: "id" });
+            store.createIndex("ts", "ts", { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
       });
-      el.addEventListener("error", () => {
-        const used = speakFallback(voice);
-        liveStatus.textContent = used
-          ? voice.label + ": MP3 bulunamadı, yedek ses kullanıldı."
-          : voice.label + ": ses dosyası çalınamadı (" + voice.src + ").";
-      });
-
-      const p = el.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          const used = speakFallback(voice);
-          if (!used) liveStatus.textContent = voice.label + ": ses çalınamadı.";
-        });
-      }
     }
 
-    function loadBlocks() {
+    function readAllFromDB(database) {
+      return new Promise(resolve => {
+        if (!database) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]");
+            resolve(Array.isArray(raw) ? raw : []);
+          } catch (_) { resolve([]); }
+          return;
+        }
+        const tx = database.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function putEntryLocal(entry) {
+      cachedEntries.push(entry);
+      if (!db) {
+        localStorage.setItem(LEGACY_KEY, JSON.stringify(cachedEntries.slice(-2500)));
+        return;
+      }
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(entry);
+    }
+
+    function deleteEntryLocal(id) {
+      cachedEntries = cachedEntries.filter(x => x.id !== id);
+      if (!db) {
+        localStorage.setItem(LEGACY_KEY, JSON.stringify(cachedEntries));
+        return;
+      }
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete(id);
+    }
+
+    function clearAllLocal() {
+      cachedEntries = [];
+      localStorage.removeItem(LEGACY_KEY);
+      if (!db) return;
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+    }
+
+    async function initLocalStorageLayer() {
       try {
-        const raw = JSON.parse(localStorage.getItem(BLOCK_KEY) || "[]");
-        return Array.isArray(raw) ? raw : [];
-      } catch (_) { return []; }
+        db = await openLocalDB();
+        const dbItems = await readAllFromDB(db);
+        let legacyItems = [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]");
+          if (Array.isArray(parsed)) legacyItems = parsed;
+        } catch (_) {}
+
+        if (db && legacyItems.length) {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          for (const item of legacyItems) {
+            if (item && item.id) store.put(item);
+          }
+          localStorage.removeItem(LEGACY_KEY);
+          cachedEntries = await readAllFromDB(db);
+        } else {
+          cachedEntries = dbItems;
+        }
+      } catch (_) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]");
+          cachedEntries = Array.isArray(raw) ? raw : [];
+        } catch (__) { cachedEntries = []; }
+      }
+      renderResults();
     }
 
-    function saveBlocks(list) {
-      localStorage.setItem(BLOCK_KEY, JSON.stringify(list.slice(-500)));
+    function formatClock(d) {
+      return d.toTimeString().slice(0, 8);
     }
 
-    function renderBlockList() {
-      const list = loadBlocks().slice().reverse();
-      document.getElementById("blockList").innerHTML = list.length
-        ? list.map(b => `<div class="log-item"><div class="log-meta"><span>${b.range}</span><span>${b.date}</span></div><div>${b.text}</div></div>`).join("")
-        : `<div class="log-item" style="color:var(--muted);">Henüz 3 dk blok kaydı yok.</div>`;
-    }
-
-    function flushBlock(force = false) {
-      const txt = currentBlockText.trim();
+    function flushCheckpoint(force = false) {
+      const txt = currentSegmentText.trim();
       if (!txt) return;
-      if (!force && Date.now() - blockStart < BLOCK_MS) return;
+      if (!force && Date.now() - segmentStart < CHECKPOINT_MS) return;
+
       const now = new Date();
-      const fmt = d => d.toTimeString().slice(0, 5);
-      const list = loadBlocks();
-      list.push({ date: now.toLocaleDateString("tr-TR"), range: `${fmt(new Date(blockStart))} - ${fmt(now)}`, text: txt });
-      saveBlocks(list);
-      currentBlockText = "";
-      blockStart = Date.now();
-      renderBlockList();
+      const entry = {
+        id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),
+        ts: now.getTime(),
+        date: now.toLocaleDateString("tr-TR"),
+        time: formatClock(now),
+        text: txt
+      };
+      putEntryLocal(entry);
+      currentSegmentText = "";
+      segmentStart = Date.now();
+      livePreview.textContent = "";
+      liveStream.classList.remove("show");
+      renderResults();
     }
 
-    function runSearch(raw) {
-      const q = (raw || "").trim().toLowerCase();
-      clearBtn.classList.toggle("show", qInput.value.length > 0);
-      if (!q) return;
-      flushBlock(true);
-      lastSearchQuery = q;
-      const words = q.split(/\s+/).filter(w => w.length > 1);
-      const matches = loadBlocks().filter(b => {
-        const hay = b.text.toLowerCase();
-        return hay.includes(q) || (words.length > 0 && words.every(w => hay.includes(w)));
+    function getOrderedFilteredEntries() {
+      const all = cachedEntries.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const now = Date.now();
+      const todayStr = new Date().toLocaleDateString("tr-TR");
+      const rawQ = qInput.value.trim();
+      const normQ = normalizeTR(rawQ);
+      const words = normQ.split(/\s+/).filter(Boolean);
+
+      return all.filter(item => {
+        if (activeRange === "today" && item.date !== todayStr) return false;
+        if (activeRange === "7d" && item.ts && now - item.ts > 7 * 24 * 60 * 60 * 1000) return false;
+        if (!normQ) return true;
+        const hay = normalizeTR(item.text + " " + item.date + " " + item.time);
+        if (hay.includes(normQ)) return true;
+        return words.every(w => hay.includes(w));
       });
-      resultsWrap.innerHTML = matches.length
-        ? matches.map(m => `<div class="card"><div class="card-head"><span class="tag">${m.date}</span><span class="card-time">${m.range}</span></div><p>${m.text}</p></div>`).join("")
-        : `<div class="card"><p>"${raw}" için kayıtlı blok bulunamadı.</p></div>`;
     }
 
-    function handleTranscript(raw) {
-      const text = (raw || "").trim();
-      if (!text) return;
-      const lower = text.toLowerCase();
-      const wakeHit = VOICES.find(v => v.aliases.some(a => lower.includes(a)));
-      if (wakeHit) {
-        selectedVoice = wakeHit;
-        renderVoices();
-        triggerHaptic(28);
-        playWakeAudio(wakeHit);
-        liveStatus.textContent = wakeHit.label + " uyandı — kayıt sürüyor.";
+    function renderResults() {
+      const rawQ = qInput.value.trim();
+      clearBtn.classList.toggle("show", qInput.value.length > 0);
+      const allSorted = cachedEntries.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const matches = getOrderedFilteredEntries();
+
+      statsText.textContent = rawQ
+        ? `${matches.length} sonuç (en yeniden eskiye)`
+        : `${matches.length} kayıt`;
+
+      if (!matches.length) {
+        resultsEl.innerHTML = `<div class="empty">${
+          rawQ ? `"${escapeHtml(rawQ)}" için eşleşen kayıt bulunamadı.` : "Henüz kaydedilmiş konuşma yok. Başlat'a bas ve konuş."
+        }</div>`;
+        return;
       }
-      if (!currentBlockText) blockStart = Date.now();
-      currentBlockText += (currentBlockText ? " " : "") + text;
-      flushBlock(false);
-    }
 
-    function startContinuousSession() {
-      isRunning = true;
-      topDot.classList.add("live");
-      coreLabel.textContent = "Durdur";
-      blockStart = Date.now();
-      liveStatus.textContent = "3 dk bloklu kayıt ve sürekli dinleme aktif.";
-      clearInterval(blockTimer);
-      blockTimer = setInterval(() => flushBlock(true), BLOCK_MS);
-      if (hasNativeServiceBridge()) {
-        try { window.AndroidBridge.startBackgroundService(); } catch (_) {}
-      }
-    }
+      resultsEl.innerHTML = matches.map((item, idx) => {
+        const pos = allSorted.findIndex(x => x.id === item.id);
+        const prevItem = pos > 0 ? allSorted[pos - 1] : null;
+        const nextItem = pos >= 0 && pos < allSorted.length - 1 ? allSorted[pos + 1] : null;
+        const ctxParts = [];
+        if (prevItem) ctxParts.push(`Sonraki (${prevItem.time}): ${prevItem.text}`);
+        if (nextItem) ctxParts.push(`Önceki (${nextItem.time}): ${nextItem.text}`);
+        const ctxHtml = ctxParts.length ? ctxParts.map(escapeHtml).join("<br/>") : "Yakın bağlam kaydı yok.";
 
-    function stopContinuousSession() {
-      isRunning = false;
-      topDot.classList.remove("live");
-      coreLabel.textContent = "Başlat";
-      clearInterval(blockTimer);
-      flushBlock(true);
-      if (window.AndroidBridge && typeof window.AndroidBridge.stopBackgroundService === "function") {
-        try { window.AndroidBridge.stopBackgroundService(); } catch (_) {}
-      }
-      liveStatus.textContent = "Kayıt durduruldu ve son blok kaydedildi.";
-    }
+        return `
+          <article class="card ${idx === 0 ? "latest" : ""}" data-id="${escapeHtml(item.id)}">
+            <div class="card-head">
+              <div class="meta">
+                ${idx === 0 ? `<span class="badge-latest">En Son</span>` : ""}
+                <span class="tag">${escapeHtml(item.date)}</span>
+                <span class="time">${escapeHtml(item.time)}</span>
+              </div>
+              <button type="button" class="del-btn" data-del="${escapeHtml(item.id)}">Sil</button>
+            </div>
+            <p class="card-text">${highlightText(item.text, rawQ)}</p>
+            <div class="context-box">${ctxHtml}</div>
+          </article>
+        `;
+      }).join("");
 
-    coreBtn.onclick = () => {
-      triggerHaptic(26);
-      if (!isRunning) startContinuousSession(); else stopContinuousSession();
-    };
-    document.getElementById("btnAsk").onclick = () => runSearch(qInput.value);
-    qInput.addEventListener("input", () => clearBtn.classList.toggle("show", qInput.value.length > 0));
-    clearBtn.onclick = () => { qInput.value = ""; clearBtn.classList.remove("show"); };
+      resultsEl.querySelectorAll(".card").forEach(card => {
+        card.onclick = e => {
+          if (e.target.closest(".del-btn")) return;
+          card.classList.toggle("expanded");
+        };
+      });
 
-    const drawer = document.getElementById("drawer");
-    const backdrop = document.getElementById("backdrop");
-    const setDrawer = open => { drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
-    document.getElementById("openDrawer").onclick = () => setDrawer(true);
-    document.getElementById("closeDrawer").onclick = () => setDrawer(false);
-    backdrop.onclick = () => setDrawer(false);
-    document.getElementById("pillWake").onclick = () => setDrawer(true);
-    document.getElementById("pillSfx").onclick = e => {
-      soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
-      if (!soundEnabled) stopAudio();
-    };
-    document.getElementById("btnPreviewVoice").onclick = () => playWakeAudio(selectedVoice);
-    document.getElementById("btnStopVoice").onclick = () => stopAudio();
-    document.getElementById("btnClearBlocks").onclick = () => {
-      localStorage.removeItem(BLOCK_KEY);
-      currentBlockText = "";
-      renderBlockList();
-    };
-
-    function renderVoices() {
-      document.getElementById("pillWake").textContent = "Karakter: " + selectedVoice.label;
-      document.getElementById("voiceGrid").innerHTML = VOICES.map(v => `
-        <button type="button" class="v-card ${v.label === selectedVoice.label ? "selected" : ""}" data-label="${v.label}">
-          <strong>${v.label}</strong>
-        </button>
-      `).join("");
-      document.querySelectorAll(".v-card").forEach(btn => {
-        btn.onclick = () => {
-          selectedVoice = VOICES.find(x => x.label === btn.dataset.label) || selectedVoice;
-          renderVoices();
+      resultsEl.querySelectorAll(".del-btn").forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          deleteEntryLocal(btn.dataset.del);
+          renderResults();
         };
       });
     }
 
+    function handleTranscript(raw) {
+      if (isVoiceSearching) return;
+      const text = (raw || "").trim();
+      if (!text) return;
+      if (!currentSegmentText) segmentStart = Date.now();
+      currentSegmentText += (currentSegmentText ? " " : "") + text;
+      livePreview.textContent = currentSegmentText;
+      liveStream.classList.add("show");
+      flushCheckpoint(false);
+    }
+
+    function applyVoiceSearchQuery(query) {
+      const clean = (query || "").trim();
+      isVoiceSearching = false;
+      micSearchBtn.classList.remove("listening");
+      if (clean) {
+        qInput.value = clean;
+        flushCheckpoint(true);
+        renderResults();
+        statusText.textContent = isRunning ? "Dinleniyor · Sesli arama yapıldı" : `"${clean}" için sonuçlar`;
+      }
+      if (isRunning && window.AndroidBridge && typeof window.AndroidBridge.resumeBackgroundService === "function") {
+        try { window.AndroidBridge.resumeBackgroundService(); } catch (_) {}
+      }
+    }
+
+    function startVoiceSearch() {
+      if (isVoiceSearching) return;
+      isVoiceSearching = true;
+      micSearchBtn.classList.add("listening");
+      statusText.textContent = "Sesli arama dinleniyor...";
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceSearch === "function") {
+        try { window.AndroidBridge.startVoiceSearch(); return; } catch (_) {}
+      }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        isVoiceSearching = false;
+        micSearchBtn.classList.remove("listening");
+        qInput.focus();
+        return;
+      }
+      try {
+        webSearchRec = new SR();
+        webSearchRec.lang = "tr-TR";
+        webSearchRec.interimResults = false;
+        webSearchRec.maxAlternatives = 1;
+        webSearchRec.onresult = e => {
+          const t = e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+          applyVoiceSearchQuery(t);
+        };
+        webSearchRec.onerror = () => applyVoiceSearchQuery("");
+        webSearchRec.onend = () => { if (isVoiceSearching) applyVoiceSearchQuery(""); };
+        webSearchRec.start();
+      } catch (_) {
+        applyVoiceSearchQuery("");
+      }
+    }
+
+    function updateTick() {
+      if (!isRunning) return;
+      const elapsed = Math.floor((Date.now() - segmentStart) / 1000);
+      const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+      const ss = String(elapsed % 60).padStart(2, "0");
+      timerText.textContent = `Yerel akış · Güvenli kayıt noktası: ${mm}:${ss} / 01:00`;
+    }
+
+    function startRecording() {
+      isRunning = true;
+      segmentStart = Date.now();
+      topDot.classList.add("live");
+      statusText.textContent = "Arka planda sürekli dinleniyor";
+      recBtn.textContent = "Durdur";
+      recBtn.classList.add("stop");
+
+      clearInterval(checkpointTimer);
+      clearInterval(tickTimer);
+      checkpointTimer = setInterval(() => flushCheckpoint(true), CHECKPOINT_MS);
+      tickTimer = setInterval(updateTick, 1000);
+      updateTick();
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.startBackgroundService === "function") {
+        try { window.AndroidBridge.startBackgroundService(); } catch (_) {}
+      }
+    }
+
+    function stopRecording() {
+      isRunning = false;
+      clearInterval(checkpointTimer);
+      clearInterval(tickTimer);
+      flushCheckpoint(true);
+      topDot.classList.remove("live");
+      statusText.textContent = "Kayıt kapalı";
+      timerText.textContent = "Tamamen yerel · Her 1 dakikada güvenli kayıt noktası";
+      recBtn.textContent = "Başlat";
+      recBtn.classList.remove("stop");
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.stopBackgroundService === "function") {
+        try { window.AndroidBridge.stopBackgroundService(); } catch (_) {}
+      }
+    }
+
+    recBtn.onclick = () => {
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+        try { window.AndroidBridge.vibrate(24); } catch (_) {}
+      }
+      if (!isRunning) startRecording(); else stopRecording();
+    };
+
+    micSearchBtn.onclick = () => {
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+        try { window.AndroidBridge.vibrate(20); } catch (_) {}
+      }
+      startVoiceSearch();
+    };
+
+    qInput.addEventListener("input", renderResults);
+    document.getElementById("searchBtn").onclick = () => { flushCheckpoint(true); renderResults(); };
+    clearBtn.onclick = () => { qInput.value = ""; renderResults(); qInput.focus(); };
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeRange = chip.dataset.range;
+        renderResults();
+      };
+    });
+
+    document.getElementById("btnClearAll").onclick = () => {
+      if (!cachedEntries.length) return;
+      if (confirm("Tüm yerel kayıtlar silinsin mi?")) {
+        clearAllLocal();
+        currentSegmentText = "";
+        liveStream.classList.remove("show");
+        renderResults();
+      }
+    };
+
+    document.getElementById("btnExport").onclick = () => {
+      flushCheckpoint(true);
+      const list = cachedEntries.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (!list.length) { alert("Dışa aktarılacak kayıt yok."); return; }
+      const content = list.map(item => `[${item.date} ${item.time}]\n${item.text}`).join("\n\n---\n\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "aniasistan_yerel_kayitlar.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
     window.handleNativeTranscript = handleTranscript;
-    renderVoices();
-    renderBlockList();
+    window.handleNativeSearchQuery = applyVoiceSearchQuery;
+    initLocalStorageLayer();
   </script>
 </body>
 </html>
