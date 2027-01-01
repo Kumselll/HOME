@@ -1,6 +1,10 @@
 name: Build Android APK
+
 on:
-  push:    branches: [ "main" ]
+
+  push:
+    branches: [ "main" ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,11 +19,10 @@ jobs:
 
     - name: Setup Android Project and Build
       run: |
-        mkdir -p app/src/main/java/com/example/home app/src/main/assets app/src/main/res
-        
-        cat << 'EOF' > settings.gradle
-        include ':app'
-        EOF
+        mkdir -p app/src/main/java/com/example/home
+        mkdir -p app/src/main/assets
+
+        echo "include ':app'" > settings.gradle
 
         cat << 'EOF' > app/build.gradle
         plugins {
@@ -31,8 +34,6 @@ jobs:
                 applicationId "com.example.home"
                 minSdk 21
                 targetSdk 33
-                versionCode 1
-                versionName "1.0"
             }
         }
         dependencies {
@@ -46,7 +47,6 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET"/>
             <application
                 android:label="Home"
-                android:supportsRtl="true"
                 android:theme="@style/Theme.AppCompat.Light.NoActionBar">
                 <activity android:name=".MainActivity"
                     android:exported="true">
