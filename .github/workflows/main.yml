@@ -1,8 +1,8 @@
-name: Build Android APK
+name: Build AnıAsistan APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -16,148 +16,112 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
           distribution: 'temurin'
+          java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '7.6.3'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Setup Android Project & Build
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      - name: Create Android project structure
         run: |
-          PKG_DIR="app/src/main/java/com/aniasistan/app"
-          mkdir -p "$PKG_DIR"
+          mkdir -p app/src/main/java/com/aniasistan/app
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/mipmap-anydpi-v26
-          mkdir -p app/src/main/res/drawable
+          mkdir -p gradle/wrapper
 
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          cp -f index.html app/src/main/assets/index.html
+          cp -f *.mp3 app/src/main/assets/ 2>/dev/null || true
+          echo "=== ASSETS ICERIGI ==="
+          ls -la app/src/main/assets/
 
           cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = "AniAsistan"
           include ':app'
           EOF
 
           cat << 'EOF' > build.gradle
-          buildscript {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:7.4.2'
-              }
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
           }
-
-          allprojects {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          EOF
-
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m
-          android.useAndroidX=true
           EOF
 
           cat << 'EOF' > app/build.gradle
           plugins {
               id 'com.android.application'
           }
-
           android {
               namespace 'com.aniasistan.app'
               compileSdk 33
-
               defaultConfig {
                   applicationId "com.aniasistan.app"
                   minSdk 24
                   targetSdk 33
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
-
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
               compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
+                  sourceCompatibility JavaVersion.VERSION_1_8
+                  targetCompatibility JavaVersion.VERSION_1_8
               }
           }
-
           dependencies {
               implementation 'androidx.appcompat:appcompat:1.6.1'
           }
           EOF
 
-          cat << 'EOF' > app/src/main/res/values/strings.xml
+          cat << 'EOF' > app/src/main/res/values/styles.xml
           <resources>
-              <string name="app_name">AnıAsistan</string>
+              <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+                  <item name="android:windowBackground">#0b1412</item>
+                  <item name="android:statusBarColor">#0b1412</item>
+                  <item name="android:navigationBarColor">#070d0c</item>
+              </style>
           </resources>
           EOF
 
-          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_bg.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient android:startColor="#121826" android:endColor="#2B1E4A" android:angle="135"/>
-          </shape>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_fg.xml
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path
-                  android:fillColor="#F5C26B"
-                  android:pathData="M54,24A30,30 0 1,0 84,54A30,30 0 0,0 54,24ZM54,36A18,18 0 1,1 36,54A18,18 0 0,1 54,36Z"/>
-          </vector>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@drawable/ic_launcher_bg"/>
-              <foreground android:drawable="@drawable/ic_launcher_fg"/>
-          </adaptive-icon>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@drawable/ic_launcher_bg"/>
-              <foreground android:drawable="@drawable/ic_launcher_fg"/>
-          </adaptive-icon>
-          EOF
-
           cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET"/>
-              <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
-              <uses-permission android:name="android.permission.VIBRATE"/>
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+
               <application
-                  android:label="@string/app_name"
-                  android:icon="@mipmap/ic_launcher"
-                  android:roundIcon="@mipmap/ic_launcher_round"
-                  android:supportsRtl="true"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                  android:label="AnıAsistan"
+                  android:theme="@style/AppTheme"
+                  android:usesCleartextTraffic="true">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
-                      android:launchMode="singleTask"
+                      android:launchMode="singleTop"
                       android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+
                   <service
                       android:name=".VoiceForegroundService"
                       android:enabled="true"
@@ -166,13 +130,130 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > "$PKG_DIR/VoiceForegroundService.java"
+          cat << 'EOF' > app/src/main/java/com/aniasistan/app/MainActivity.java
+          package com.aniasistan.app;
+
+          import android.Manifest;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Vibrator;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import org.json.JSONObject;
+
+          public class MainActivity extends AppCompatActivity {
+              private WebView webView;
+              private BroadcastReceiver transcriptReceiver;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  requestAppPermissions();
+
+                  webView = new WebView(this);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowFileAccessFromFileURLs(true);
+                  settings.setAllowUniversalAccessFromFileURLs(true);
+
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+                  webView.loadUrl("file:///android_asset/index.html");
+                  setContentView(webView);
+
+                  transcriptReceiver = new BroadcastReceiver() {
+                      @Override
+                      public void onReceive(Context context, Intent intent) {
+                          String text = intent.getStringExtra("text");
+                          if (text != null && !text.isEmpty()) {
+                              final String escaped = JSONObject.quote(text);
+                              webView.post(() -> webView.evaluateJavascript(
+                                  "if(window.handleNativeTranscript){window.handleNativeTranscript(" + escaped + ");}",
+                                  null
+                              ));
+                          }
+                      }
+                  };
+                  registerReceiver(transcriptReceiver, new IntentFilter("com.aniasistan.app.TRANSCRIPT"));
+              }
+
+              private void requestAppPermissions() {
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, 101);
+                  }
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                          ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 102);
+                      }
+                  }
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (transcriptReceiver != null) {
+                      try { unregisterReceiver(transcriptReceiver); } catch (Exception ignored) {}
+                  }
+                  super.onDestroy();
+              }
+
+              public class AndroidBridge {
+                  @JavascriptInterface
+                  public void startBackgroundService() {
+                      Intent i = new Intent(MainActivity.this, VoiceForegroundService.class);
+                      i.setAction(VoiceForegroundService.ACTION_START);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          startForegroundService(i);
+                      } else {
+                          startService(i);
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void stopBackgroundService() {
+                      Intent i = new Intent(MainActivity.this, VoiceForegroundService.class);
+                      i.setAction(VoiceForegroundService.ACTION_STOP);
+                      startService(i);
+                  }
+
+                  @JavascriptInterface
+                  public void vibrate(int ms) {
+                      try {
+                          Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                          if (v != null && v.hasVibrator()) {
+                              v.vibrate(ms);
+                          }
+                      } catch (Exception ignored) {}
+                  }
+
+                  @JavascriptInterface
+                  public void bringToFront() {
+                      Intent i = new Intent(MainActivity.this, MainActivity.class);
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                      startActivity(i);
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/aniasistan/app/VoiceForegroundService.java
           package com.aniasistan.app;
 
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
-          import android.app.PendingIntent;
           import android.app.Service;
           import android.content.Intent;
           import android.os.Build;
@@ -187,144 +268,109 @@ jobs:
           import java.util.ArrayList;
 
           public class VoiceForegroundService extends Service {
-              public static final String ACTION_START = "com.aniasistan.START_VOICE";
-              public static final String ACTION_STOP = "com.aniasistan.STOP_VOICE";
-              public static final String ACTION_TRANSCRIPT = "com.aniasistan.TRANSCRIPT";
-              public static final String EXTRA_TEXT = "text";
-              private static final String CHANNEL_ID = "aniasistan_mic_channel";
-              private static final int NOTIF_ID = 1042;
+              public static final String ACTION_START = "ACTION_START";
+              public static final String ACTION_STOP = "ACTION_STOP";
+              private static final String CHANNEL_ID = "ani_asistan_voice";
 
-              private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private SpeechRecognizer recognizer;
-              private Intent recognizerIntent;
-              private boolean isRunning = false;
+              private Handler mainHandler;
+              private boolean isStopping = false;
+              private final Runnable restartRunnable = this::startListeningInternal;
 
               @Override
               public void onCreate() {
                   super.onCreate();
-                  createChannel();
-                  recognizerIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                  recognizerIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                  recognizerIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
-                  recognizerIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-                  recognizerIntent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+                  mainHandler = new Handler(Looper.getMainLooper());
+                  createNotificationChannel();
               }
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-                      stopListeningSession();
-                      stopForeground(true);
-                      stopSelf();
+                  String action = intent != null ? intent.getAction() : ACTION_START;
+                  if (ACTION_STOP.equals(action)) {
+                      stopListeningAndSelf();
                       return START_NOT_STICKY;
                   }
-
-                  startForeground(NOTIF_ID, buildNotification());
-                  startListeningSession();
+                  isStopping = false;
+                  startForeground(1, buildNotification("AnıAsistan dinliyor..."));
+                  scheduleRestart(300);
                   return START_STICKY;
               }
 
-              private void startListeningSession() {
-                  isRunning = true;
-                  mainHandler.post(() -> {
-                      if (recognizer == null) {
-                          recognizer = SpeechRecognizer.createSpeechRecognizer(this);
-                          recognizer.setRecognitionListener(listener);
-                      }
-                      try {
-                          recognizer.cancel();
-                          recognizer.startListening(recognizerIntent);
-                      } catch (Exception ignored) {
-                          scheduleRestart(700);
-                      }
-                  });
+              private void scheduleRestart(long delayMs) {
+                  if (isStopping || mainHandler == null) return;
+                  mainHandler.removeCallbacks(restartRunnable);
+                  mainHandler.postDelayed(restartRunnable, delayMs);
               }
 
-              private void stopListeningSession() {
-                  isRunning = false;
-                  mainHandler.removeCallbacksAndMessages(null);
-                  mainHandler.post(() -> {
+              private void startListeningInternal() {
+                  if (isStopping) return;
+                  try {
                       if (recognizer != null) {
-                          try {
-                              recognizer.stopListening();
-                              recognizer.destroy();
-                          } catch (Exception ignored) {}
+                          recognizer.cancel();
+                          recognizer.destroy();
                           recognizer = null;
                       }
-                  });
+                      if (!SpeechRecognizer.isRecognitionAvailable(this)) return;
+                      recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+                      recognizer.setRecognitionListener(new RecognitionListener() {
+                          @Override public void onReadyForSpeech(Bundle params) {}
+                          @Override public void onBeginningOfSpeech() {}
+                          @Override public void onRmsChanged(float rmsdB) {}
+                          @Override public void onBufferReceived(byte[] buffer) {}
+                          @Override public void onEndOfSpeech() {}
+                          @Override public void onPartialResults(Bundle partialResults) {}
+                          @Override public void onEvent(int eventType, Bundle params) {}
+
+                          @Override
+                          public void onError(int error) {
+                              if (isStopping) return;
+                              long delay = (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_NO_MATCH)
+                                  ? 3500 : 2500;
+                              scheduleRestart(delay);
+                          }
+
+                          @Override
+                          public void onResults(Bundle results) {
+                              if (isStopping) return;
+                              ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                              if (matches != null && !matches.isEmpty()) {
+                                  Intent b = new Intent("com.aniasistan.app.TRANSCRIPT");
+                                  b.putExtra("text", matches.get(0));
+                                  sendBroadcast(b);
+                              }
+                              scheduleRestart(2500);
+                          }
+                      });
+
+                      Intent recIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                      recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                      recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
+                      recIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+                      recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+                      recognizer.startListening(recIntent);
+                  } catch (Exception e) {
+                      scheduleRestart(3500);
+                  }
               }
 
-              private void scheduleRestart(long delayMs) {
-                  if (!isRunning) return;
-                  mainHandler.removeCallbacksAndMessages(null);
-                  mainHandler.postDelayed(() -> {
-                      if (!isRunning || recognizer == null) return;
-                      try {
-                          recognizer.startListening(recognizerIntent);
-                      } catch (Exception ignored) {
-                          scheduleRestart(1000);
-                      }
-                  }, delayMs);
-              }
-
-              private final RecognitionListener listener = new RecognitionListener() {
-                  @Override public void onReadyForSpeech(Bundle params) {}
-                  @Override public void onBeginningOfSpeech() {}
-                  @Override public void onRmsChanged(float rmsdB) {}
-                  @Override public void onBufferReceived(byte[] buffer) {}
-                  @Override public void onEndOfSpeech() {}
-                  @Override public void onPartialResults(Bundle partialResults) {}
-                  @Override public void onEvent(int eventType, Bundle params) {}
-
-                  @Override
-                  public void onError(int error) {
-                      long delay = (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) ? 900 : 350;
-                      scheduleRestart(delay);
+              private void stopListeningAndSelf() {
+                  isStopping = true;
+                  if (mainHandler != null) {
+                      mainHandler.removeCallbacksAndMessages(null);
                   }
-
-                  @Override
-                  public void onResults(Bundle results) {
-                      ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                      if (matches != null && !matches.isEmpty()) {
-                          Intent broadcast = new Intent(ACTION_TRANSCRIPT);
-                          broadcast.setPackage(getPackageName());
-                          broadcast.putExtra(EXTRA_TEXT, matches.get(0));
-                          sendBroadcast(broadcast);
-                      }
-                      scheduleRestart(250);
+                  if (recognizer != null) {
+                      try { recognizer.cancel(); } catch (Exception ignored) {}
+                      try { recognizer.destroy(); } catch (Exception ignored) {}
+                      recognizer = null;
                   }
-              };
-
-              private Notification buildNotification() {
-                  Intent openIntent = new Intent(this, MainActivity.class);
-                  openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-                  PendingIntent pi = PendingIntent.getActivity(this, 0, openIntent, flags);
-
-                  return new NotificationCompat.Builder(this, CHANNEL_ID)
-                          .setContentTitle("AnıAsistan Dinliyor")
-                          .setContentText("3 dk bloklu kayıt ve isimle uyanma aktif")
-                          .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                          .setContentIntent(pi)
-                          .setOngoing(true)
-                          .build();
-              }
-
-              private void createChannel() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(
-                              CHANNEL_ID,
-                              "Ses Dinleme Servisi",
-                              NotificationManager.IMPORTANCE_LOW
-                      );
-                      NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(ch);
-                  }
+                  stopForeground(true);
+                  stopSelf();
               }
 
               @Override
               public void onDestroy() {
-                  stopListeningSession();
+                  stopListeningAndSelf();
                   super.onDestroy();
               }
 
@@ -332,199 +378,37 @@ jobs:
               public IBinder onBind(Intent intent) {
                   return null;
               }
-          }
-          EOF
 
-          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
-          package com.aniasistan.app;
-
-          import android.Manifest;
-          import android.content.BroadcastReceiver;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.IntentFilter;
-          import android.content.pm.PackageManager;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.os.VibrationEffect;
-          import android.os.Vibrator;
-          import android.os.VibratorManager;
-          import android.view.View;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.PermissionRequest;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import androidx.appcompat.app.AppCompatActivity;
-          import androidx.core.app.ActivityCompat;
-          import androidx.core.content.ContextCompat;
-          import java.util.ArrayList;
-          import java.util.List;
-
-          public class MainActivity extends AppCompatActivity {
-              private WebView webView;
-              private boolean receiverRegistered = false;
-
-              private final BroadcastReceiver transcriptReceiver = new BroadcastReceiver() {
-                  @Override
-                  public void onReceive(Context context, Intent intent) {
-                      String text = intent.getStringExtra(VoiceForegroundService.EXTRA_TEXT);
-                      if (text == null || text.trim().isEmpty() || webView == null) return;
-                      String escaped = text
-                              .replace("\\", "\\\\")
-                              .replace("'", "\\'")
-                              .replace("\n", " ")
-                              .replace("\r", " ");
-                      webView.post(() -> webView.evaluateJavascript(
-                              "if (typeof window.handleNativeTranscript === 'function') { window.handleNativeTranscript('" + escaped + "'); }",
-                              null
-                      ));
-                  }
-              };
-
-              public class AndroidBridge {
-                  @JavascriptInterface
-                  public void startBackgroundService() {
-                      Intent i = new Intent(MainActivity.this, VoiceForegroundService.class);
-                      i.setAction(VoiceForegroundService.ACTION_START);
-                      ContextCompat.startForegroundService(MainActivity.this, i);
-                  }
-
-                  @JavascriptInterface
-                  public void stopBackgroundService() {
-                      Intent i = new Intent(MainActivity.this, VoiceForegroundService.class);
-                      i.setAction(VoiceForegroundService.ACTION_STOP);
-                      ContextCompat.startForegroundService(MainActivity.this, i);
-                  }
-
-                  @JavascriptInterface
-                  public void bringToFront() {
-                      runOnUiThread(() -> {
-                          Intent i = new Intent(MainActivity.this, MainActivity.class);
-                          i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                          startActivity(i);
-                      });
-                  }
-
-                  @JavascriptInterface
-                  public void vibrate(int ms) {
-                      try {
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                              VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-                              if (vm != null) {
-                                  vm.getDefaultVibrator().vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
-                              }
-                          } else {
-                              Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                              if (v != null) {
-                                  v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
-                              }
-                          }
-                      } catch (Exception ignored) {}
+              private void createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                          CHANNEL_ID,
+                          "AnıAsistan Dinleme Servisi",
+                          NotificationManager.IMPORTANCE_LOW
+                      );
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
                   }
               }
 
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-
-                  requestRuntimePermissions();
-
-                  webView = new WebView(this);
-                  webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-
-                  WebSettings s = webView.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setAllowFileAccess(true);
-                  s.setAllowContentAccess(true);
-                  s.setMediaPlaybackRequiresUserGesture(false);
-
-                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
-
-                  webView.setWebViewClient(new WebViewClient() {
-                      @Override
-                      public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
-                          view.loadDataWithBaseURL(
-                                  null,
-                                  "<body style='background:#0b1412;color:#edf4f2;font-family:sans-serif;padding:24px;'>"
-                                          + "<h3>WebView Hatası</h3><p>" + description + "</p><p>" + failingUrl + "</p></body>",
-                                  "text/html",
-                                  "utf-8",
-                                  null
-                          );
-                      }
-                  });
-
-                  webView.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public void onPermissionRequest(final PermissionRequest request) {
-                          runOnUiThread(() -> request.grant(request.getResources()));
-                      }
-                  });
-
-                  setContentView(webView);
-                  webView.loadUrl("file:///android_asset/index.html");
-              }
-
-              private void requestRuntimePermissions() {
-                  List<String> needed = new ArrayList<>();
-                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                      needed.add(Manifest.permission.RECORD_AUDIO);
-                  }
-                  if (Build.VERSION.SDK_INT >= 33
-                          && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                      needed.add(Manifest.permission.POST_NOTIFICATIONS);
-                  }
-                  if (!needed.isEmpty()) {
-                      ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), 101);
-                  }
-              }
-
-              @Override
-              protected void onStart() {
-                  super.onStart();
-                  if (!receiverRegistered) {
-                      IntentFilter filter = new IntentFilter(VoiceForegroundService.ACTION_TRANSCRIPT);
-                      registerReceiver(transcriptReceiver, filter);
-                      receiverRegistered = true;
-                  }
-              }
-
-              @Override
-              protected void onStop() {
-                  super.onStop();
-                  if (receiverRegistered) {
-                      unregisterReceiver(transcriptReceiver);
-                      receiverRegistered = false;
-                  }
+              private Notification buildNotification(String text) {
+                  return new NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setContentTitle("AnıAsistan")
+                      .setContentText(text)
+                      .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                      .setOngoing(true)
+                      .build();
               }
           }
           EOF
 
-          ls -la
-          if [ -f "index.html" ]; then
-            cp -f "index.html" app/src/main/assets/index.html
-          elif [ -f "assets/index.html" ]; then
-            cp -f "assets/index.html" app/src/main/assets/index.html
-          fi
+      - name: Build Debug APK
+        run: |
+          gradle wrapper --gradle-version 8.5
+          ./gradlew assembleDebug --no-daemon
 
-          for item in manifest.webmanifest app.js main.js style.css styles.css; do
-            if [ -f "$item" ]; then cp -f "$item" app/src/main/assets/; fi
-          done
-          for dir in audio css js img images sounds media; do
-            if [ -d "$dir" ]; then
-              mkdir -p "app/src/main/assets/$dir"
-              cp -rf "$dir/." "app/src/main/assets/$dir/" || true
-            fi
-          done
-          ls -la app/src/main/assets/
-
-          gradle assembleDebug --no-daemon
-
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AniAsistan-debug
+          name: AniAsistan-APK
           path: app/build/outputs/apk/debug/app-debug.apk
