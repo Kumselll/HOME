@@ -41,11 +41,38 @@ jobs:
           mkdir -p app/src/main/java/com/aniasistan/app
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
+          mkdir -p gradle/wrapper
 
           cp -f index.html app/src/main/assets/index.html
           cp -f *.mp3 app/src/main/assets/ 2>/dev/null || true
           echo "=== ASSETS ICERIGI ==="
           ls -la app/src/main/assets/
+
+          cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.5-bin.zip
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          EOF
+
+          cat << 'EOF' > gradlew
+          #!/usr/bin/env sh
+          set -e
+          GRADLE_HOME_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          DIST_DIR="$GRADLE_HOME_DIR/wrapper/dists/gradle-8.5-bin"
+          GRADLE_BIN="$(find "$DIST_DIR" -maxdepth 3 -name gradle -type f 2>/dev/null | head -n 1 || true)"
+          if [ -z "$GRADLE_BIN" ]; then
+            mkdir -p "$GRADLE_HOME_DIR/tmp"
+            ZIP_PATH="$GRADLE_HOME_DIR/tmp/gradle-8.5-bin.zip"
+            curl -fsSL "https://services.gradle.org/distributions/gradle-8.5-bin.zip" -o "$ZIP_PATH"
+            mkdir -p "$DIST_DIR"
+            unzip -qo "$ZIP_PATH" -d "$DIST_DIR"
+            GRADLE_BIN="$(find "$DIST_DIR" -maxdepth 3 -name gradle -type f | head -n 1)"
+          fi
+          exec "$GRADLE_BIN" "$@"
+          EOF
+          chmod +x gradlew
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
@@ -423,8 +450,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
